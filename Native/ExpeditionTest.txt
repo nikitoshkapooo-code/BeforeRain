@@ -1,0 +1,6 @@
+TEST rail True limit 250 chrono True
+TEST stance 1 weight 0.85 water 0.22
+TEST stuck True depth 0.7339658
+TEST free True z 1106.15
+TEST lift 1.850266 air 0.9334724 offset 10.61812 z 3855.003 speed 5.044327 engine True
+DONE

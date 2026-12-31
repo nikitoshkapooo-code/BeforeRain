@@ -1,0 +1,2 @@
+export PATH="$PWD/tools/cmake/data/bin:$PWD/tools/bin:$PATH"
+cmake -G Ninja -B build -S src -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG" -DCMAKE_OSX_ARCHITECTURES=arm64 -DEIGEN3_INCLUDE_DIR="$PWD/eigen-3.4.0" -DBUILD_DEMOS=OFF -DENABLE_MODULE_VEHICLE=ON -DENABLE_MODULE_VEHICLE_COSIM=OFF -DENABLE_OPENMP=OFF -DBUILD_SHARED_LIBS=OFF >config.log 2>&1 || { grep -A4 'CMake Error' config.log|head -18;exit 1; }

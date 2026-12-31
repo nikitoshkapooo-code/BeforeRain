@@ -1,0 +1,8 @@
+TEST cars 4 oncoming 19.4728 chrono True
+TEST dry 0.7052125 gust 11.19405
+TEST speed 4.739533 slide 0.009060403 hit False
+TEST rail True limit 250 chrono True
+TEST stance 1 weight 0.85 water 0.22
+TEST stuck True depth 0.732704
+TEST free True z 1106.136
+TEST lift 1.815941 air 0.8833544 offset 6.251922 z 3855.018 speed 5.80937 engine True

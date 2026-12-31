@@ -1,0 +1,1 @@
+for f in ChTerrain ChWorldFrame ChVehicleModelData terrain/SCMTerrain; do clang++ $(cat flags) -c src/src/chrono_vehicle/$f.cpp -o $(basename $f).o || exit 1; done

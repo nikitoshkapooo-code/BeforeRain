@@ -1,0 +1,1 @@
+tools/bin/ninja -C build -f soil.ninja -j4 -k10 ChronoEngine >out4 2>&1 && bash link >link.log 2>&1 && bash test >test.log 2>&1

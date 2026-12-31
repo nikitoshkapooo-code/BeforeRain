@@ -1,0 +1,9 @@
+TEST foot -1 chrono True
+TEST power 5.461288 load -0.2813491 dab 0
+TEST brake 4.885511 load 0.356044 fork 0.0197439
+TEST rail True limit 250 chrono True
+TEST stance 1 weight 0.85 water 0.22
+TEST stuck True depth 0.7242807
+TEST free True z 1105.862
+TEST lift 1.783352 air 0.9166884 offset 3.730162 z 3855.018 speed 7.909784 engine True
+DONE

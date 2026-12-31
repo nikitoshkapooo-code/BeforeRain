@@ -1,0 +1,6 @@
+TEST pass True
+TEST cars 4 oncoming 19.47246 chrono True
+TEST dry 0.7053543 gust 5.421115
+TEST rainfall dry 0.7053543 -> 0.5493379 grime 0.8856985
+TEST speed 3.825228 slide 0.01986333 hit False
+DONE

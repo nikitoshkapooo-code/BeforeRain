@@ -1,0 +1,12 @@
+wet 0.10 step 0 cells 298 rear 375.75 N vertical 509.71 N sink 0.038, min -0.041 max 0.021
+wet 0.10 step 119 cells 325 rear 891.70 N vertical 1241.94 N sink 0.067, min -0.073 max 0.041
+wet 0.10 step 238 cells 270 rear 847.23 N vertical 1209.65 N sink 0.053, min -0.073 max 0.067
+wet 0.10 step 357 cells 282 rear 846.57 N vertical 1205.17 N sink 0.053, min -0.073 max 0.067
+wet 0.10 step 476 cells 269 rear 854.96 N vertical 1223.99 N sink 0.053, min -0.073 max 0.067
+0.263 ms/step
+wet 0.95 step 0 cells 274 rear 56.12 N vertical 61.55 N sink 0.038, min -0.042 max 0.024
+wet 0.95 step 119 cells 403 rear 256.05 N vertical 631.45 N sink 0.225, min -0.231 max 0.110
+wet 0.95 step 238 cells 309 rear 344.73 N vertical 996.80 N sink 0.225, min -0.249 max 0.176
+wet 0.95 step 357 cells 316 rear 336.66 N vertical 970.27 N sink 0.225, min -0.249 max 0.176
+wet 0.95 step 476 cells 321 rear 368.43 N vertical 1060.85 N sink 0.225, min -0.249 max 0.176
+0.222 ms/step

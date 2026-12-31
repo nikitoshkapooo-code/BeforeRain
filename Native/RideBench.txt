@@ -1,0 +1,6 @@
+Source/before.log:RIDE FPS 10.93517 slow 40 worst 0.400047 speed 8.281277 detail 1 size 3360x2100
+Source/before.log:REVERSE -0.9129322
+Source/finalride.log:RIDE FPS 54.61048 slow 0 worst 0.04999651 speed 11.34221 detail 1 size 1440x900
+Source/finalride.log:REVERSE -0.9858271
+Source/fullride.log:RIDE FPS 29.18321 slow 43 worst 0.08374304 speed 11.34491 detail 1 size 3360x2100
+Source/fullride.log:REVERSE -0.9753124

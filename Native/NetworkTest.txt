@@ -1,0 +1,2 @@
+../../work/RideBuild/Source/leader.log:TEST network True received 32 shared 1 drawn True
+../../work/RideBuild/Source/guest.log:TEST network True received 40 shared 1 drawn True

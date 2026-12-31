@@ -1,0 +1,15 @@
+До грозы — дополнительные модели
+Sketchfab, файлы GLB через архив Objaverse / AllenAI. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Модели масштабированы, разбиты на части, конвертированы для Unity, материалы адаптированы.
+Gas Station USSR — Milionna https://sketchfab.com/models/59fd8a6af93f49cdbcf027710ddd6719
+Soviet bus stop — beyter https://sketchfab.com/models/f8e5c2b79f9249a489d64ae3359dd179
+Boat with oars — Kitaec312 https://sketchfab.com/models/3363d47916c04d6786566b94d5bca0b8
+Weathered Water Tower — Pippa https://sketchfab.com/models/bff3a33dff32414e83fa57e650e701ce
+
+Мельниково — Mint, CC0
+https://mint.gg/free-3d-models/russian-wooden-izba
+https://mint.gg/free-3d-models/wooden-house
+https://mint.gg/free-3d-models/small-wooden-house
+https://mint.gg/free-3d-models/historic-timber-log-cabin
+https://mint.gg/free-3d-models/wooden-fence
+https://mint.gg/free-3d-models/old-village-house

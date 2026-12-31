@@ -1,0 +1,5 @@
+TEST 80 road 0.8380886 earth 0 mud 0 gravel 0 water 0 entries 0/0 mixer 0.03721893
+TEST 1460 road 0.8401901 earth 0.5693284 mud 0.2750379 gravel 0 water 0 entries 0/0 mixer 0.09051692
+TEST 3640 road 0 earth 0.5721873 mud 0.276419 gravel 0.7725312 water 0 entries 0/0 mixer 0.1639136
+TEST 1096 road 0 earth 0.02739317 mud 0.03933861 gravel 0.7744823 water 0.5932013 entries 1/1 mixer 0.1585462
+DONE

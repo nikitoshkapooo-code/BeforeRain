@@ -1,0 +1,6 @@
+TEST approach 6.684744
+TEST slide 2.815165 speed 5.545481 body 5.741206
+TEST stood True distance 1.1952 speed 1.230237 travel 5.560305 tilt 0.04457516
+TEST recovered True
+TEST impact incoming 6.318131 rider travel 1.369579 bike contacts 28
+DONE

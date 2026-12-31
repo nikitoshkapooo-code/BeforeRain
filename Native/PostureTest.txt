@@ -1,0 +1,3 @@
+TEST stand 1 speed 1.994167 head (7.52, 2.12, 92.01)
+TEST reverse -0.7432523 head (7.50, 2.11, 92.44)
+DONE

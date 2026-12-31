@@ -1,0 +1,4 @@
+set -e
+clang++ -dynamiclib -Wl,-exported_symbols_list,exports -arch arm64 -Wl,-dead_strip -Wl,-install_name,@rpath/libRainSCM.dylib -o libRainSCM.dylib Soil.o Ch*.o SCMTerrain.o build/lib/libChronoEngine.a
+codesign --force -s - libRainSCM.dylib
+file libRainSCM.dylib

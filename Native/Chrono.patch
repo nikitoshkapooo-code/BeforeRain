@@ -1,0 +1,22 @@
+diff --git a/src/chrono/CMakeLists.txt b/src/chrono/CMakeLists.txt
+index 44304a4..97669b2 100644
+--- a/src/chrono/CMakeLists.txt
++++ b/src/chrono/CMakeLists.txt
+@@ -1455,3 +1455,4 @@ install(TARGETS ChronoEngine
+ install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/
+     DESTINATION include/chrono
+     FILES_MATCHING REGEX ".*\\.(h|inl)$")
++target_precompile_headers(ChronoEngine PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:${CMAKE_CURRENT_SOURCE_DIR}/core/ChMatrix.h>")
+diff --git a/src/chrono/collision/gimpact/ConvexDecomposition/bestfit.cpp b/src/chrono/collision/gimpact/ConvexDecomposition/bestfit.cpp
+index e6469f6..5addf69 100644
+--- a/src/chrono/collision/gimpact/ConvexDecomposition/bestfit.cpp
++++ b/src/chrono/collision/gimpact/ConvexDecomposition/bestfit.cpp
+@@ -376,7 +376,7 @@ bool getBestFitPlane(unsigned int vcount,
+   fSumZZ *= recip;
+ 
+   // setup the eigensolver
+-  Eigen kES;
++  BestFit::Eigen kES;
+ 
+   kES.mElement[0][0] = fSumXX;
+   kES.mElement[0][1] = fSumXY;
