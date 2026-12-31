@@ -75,6 +75,7 @@ public partial class Walk:MonoBehaviour {
  bool checkMode;
  System.Collections.IEnumerator Check(){
   checkMode=true;Application.runInBackground=true;
+  if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-marshcheck")>=0){yield return MarshProbe();yield break;}
   foreach(string arg in System.Environment.GetCommandLineArgs())if(arg=="-leader"||arg=="-guest"){yield return CoopTest(arg=="-leader");yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-opening")>=0){yield return OpeningCheck();yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-surfacecheck")>=0){yield return SurfaceCheck();yield break;}
@@ -250,7 +251,7 @@ public partial class Walk:MonoBehaviour {
   if(state)Save();
  }
  void Begin(float at,bool preview){
-  visits=0;hold=sprintStart=sprintResult=0;prevRoad=at;options=false;ClearCrash();Mount(false);trial=preview;started=true;arrived=false;Place(at);Pause(false);
+  marshId=-1;marshHint=null;visits=0;hold=sprintStart=sprintResult=0;prevRoad=at;options=false;ClearCrash();Mount(false);trial=preview;started=true;arrived=false;Place(at);Pause(false);
  }
  // One short swept contact per tyre every 0.1 s, including the current frame.
  readonly Vector4[] stemPath=new Vector4[48],stemForce=new Vector4[48];
@@ -297,6 +298,7 @@ public partial class Walk:MonoBehaviour {
   float dt=Min(Time.deltaTime,.08f);departure=Max(0,departure-dt);Landmarks(dt);Stops(dt);Highway(dt);DayTick(dt);
   if(Input.GetKeyDown(KeyCode.H))showInfo=!showInfo;
   if(!checkMode&&Input.GetKeyDown(KeyCode.F))auto=!auto;
+  MarshTick(dt);
   if(crash)TrackBike();
   if(crash&&!walkingBack){Shader.SetGlobalFloat("_BeamPower",0);CrashView(dt);Wind(dt);return;}
   if(!checkMode&&Input.GetKeyDown(KeyCode.B)){if(walkingBack)Recover();else Mount(!riding);}
@@ -360,6 +362,7 @@ public partial class Walk:MonoBehaviour {
   if(fpsOn)Text($"{1/Max(.001f,avgFrame):0} FPS    {activeScale}%",w-190,24,18,cream);
   if(options){DisplayPanel(h);return;}
   if(!paused){
+   if(marshHint!=null)Text(marshHint,24,171,18,cream);
    if(link!=null)Text(Status(),24,76,17,cream);
    if(stopHint!="")Text(stopHint,24,106,20,Color.white);
    if(visits!=0)Text("Точки   "+((visits&1)+((visits>>1)&1)+((visits>>2)&1)+((visits>>3)&1))+"/4"+((visits&10)==2?"    Посылка → башня на 2,34 км":""),24,137,17,cream);
@@ -370,7 +373,7 @@ public partial class Walk:MonoBehaviour {
    if(riding)Text($"{velocity*3.6f:0} км/ч    {(slip>6?"БУКС":"")} ",w-240,h-60,21,cream);
    if(showInfo&&riding)Text(scm.Ready?$"SCM    Заднее колесо   {scm.burial*100:0.0} см    Нагрузка   {scm.load:0} Н    Тяга   {scm.pull:0} Н":"Упрощённая модель грунта",34,h-94,17,cream);
    if(Online&&riding&&peerMode==1){
-    if(towRole!=0)Text($"Y   Отцепить трос   ·   {tension:0} Н",34,h-154,18,cream);
+    if(towRole!=0)Text($"Y  Отцепить  ·  {ropeLength:0.0} м  ·  {tension:0} Н  {(towRole==(hosting?1:2)?"U тянуть   I ослабить":"")}",34,h-154,18,cream);
     else if(Vector3.Distance(pit.root.position,targetPos)<6.5f)Text("Y   Буксировать напарника · остановитесь рядом",34,h-154,18,cream);
    }
    if(showInfo&&riding&&scm.Ready)Text($"Вилка {scm.state[12]*100:+0.0;-0.0;0} см    Задняя {scm.state[13]*100:+0.0;-0.0;0} см    Снос {Abs(slide):0.0} м/с",34,h-122,17,cream);

@@ -20,7 +20,7 @@ public static class RouteSurface {
   if(Abs(z-2340)<18)return u>0&&u<18;
   return false;
  }
- public static bool Clear(float u,float z)=>Forecourt(u,z)||TrailLayout.Clear(u,z)||(z<1000&&Across(u,z)<8.7f)||(z>725&&z<807&&Abs(u)<4.4f)||(z>11970&&Yard(u,z)<16)||Abs(u)<(z<800?0:z>=3600&&z<7200?3.9f:z>=7200?2.3f:0);
+ public static bool Clear(float u,float z)=>(Abs(u)<8&&Marsh.Course(z)>=0)||Forecourt(u,z)||TrailLayout.Clear(u,z)||(z<1000&&Across(u,z)<8.7f)||(z>725&&z<807&&Abs(u)<4.4f)||(z>11970&&Yard(u,z)<16)||Abs(u)<(z<800?0:z>=3600&&z<7200?3.9f:z>=7200?2.3f:0);
  public static float Level(float z)=>Verge.Base(0,Floor(z/32)*32+16)+.035f;
  public static float Shape(float u,float z,float h){
   if(Abs(z-391)<18||Abs(z-626)<9||Abs(z-2340)<10){
@@ -52,6 +52,7 @@ public static class RouteSurface {
    float bank=SmoothStep(0,1,InverseLerp(8,13,along+noise*2));
    float shore=SmoothStep(0,1,InverseLerp(2,7,t+2.6f*noise));
    float bed=Level(z)-.098f+.17f*(noise-.4f)+.23f*Max(bank,shore);
+   int c=Marsh.Course(z);if(c>=0)bed=Marsh.Bed(c,u,z,bed,bank);
    return Lerp(bed,h,Max(SmoothStep(0,1,InverseLerp(13,16,along)),SmoothStep(0,1,InverseLerp(7,11,t))));
   }
   return h;

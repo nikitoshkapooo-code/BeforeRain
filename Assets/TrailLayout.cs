@@ -14,6 +14,7 @@ public static class TrailLayout {
   return b!=0&&Abs(x-b)<3.45f;
  }
  public static float Depth(float x,float z){
+  if(Marsh.Course(z)>=0&&Abs(x)<10&&Abs(Repeat(z,32)-16)<14)return Max(0,RouteSurface.Level(z)-Verge.Alt(x,z));
   if(Abs(z-River)>10)return 0;
   return Max(0,Water-Verge.Alt(x,z));
  }

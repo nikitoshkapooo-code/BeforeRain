@@ -74,6 +74,10 @@ public partial class Walk {
     walkerTarget=feet;walkerYaw=facing;peerSignals=flags;
     if(stamp>towStamp||(stamp==towStamp&&role!=towRole&&!hosting))SetTow(role,stamp);
     if(!hosting&&seen&&collision>remoteSeq)Deflect(dp,dv);
+    if(stamp==towStamp&&role==towRole&&role==(hosting?2:1)){
+     int cm=flags>>4;
+     if(cm>=115&&cm<=600)ropeLength=cm*.01f;
+    }
     remoteSeq=collision;peerVel=vel;peerAttack=attack;peerTime=phase;peerSide=side;
     received=tick;other=src;targetPos=p;targetRot=Quaternion.Euler(a);peerMode=mode;peerSpeed=speed;peerStand=stance;peerHour=clock;
     remoteDone=tasks&15;visits|=remoteDone;lastPacket=now;
@@ -103,7 +107,7 @@ public partial class Walk {
     var feet=Verge.Point(offset,z);
     b.Write(feet.x);b.Write(feet.y);b.Write(feet.z);b.Write(yaw);
     bool braking=frontHeld||lockTest||Input.GetKey(KeyCode.Space)||Input.GetKey(KeyCode.S);
-    b.Write((lights?1:0)|(braking?2:0)|(towRole<<2));b.Write(towStamp);
+    b.Write((lights?1:0)|(braking?2:0)|(towRole<<2)|(RoundToInt(ropeLength*100)<<4));b.Write(towStamp);
     if(crash&&!walkingBack)foreach(var rb in bones){
      var rel=pit.body.InverseTransformPoint(rb.position);
      var ang=(Quaternion.Inverse(pit.body.rotation)*rb.rotation).eulerAngles;

@@ -30,6 +30,8 @@ public static class MudBed {
   int road=RouteSurface.Kind(x,p.y);
   if(road==RouteSurface.Asphalt)return .015f;
   if(road==RouteSurface.Gravel)return .28f+.08f*storm;
+  int course=Marsh.Course(p.y);
+  if(course>=0&&Abs(x)<8)return Lerp(.99f,.29f,Marsh.Firm(course,x,p.y));
   if(road==RouteSurface.Swamp)return .92f+.08f*PerlinNoise(p.x*.2f,p.y*.16f);
   float path=Min(Abs(Abs(x)-.81f),Verge.Trail(x,p.y)*.146f);
   float track=1-SmoothStep(0,1,InverseLerp(.16f,.48f,path));

@@ -2,14 +2,18 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 public partial class Walk {
  const int Links=64;
- const float RopeLength=6;
+ float ropeLength=6;
+ void Winch(float speed,float dt){
+  if(speed<0&&tension>=2450)return;
+  ropeLength=Clamp(ropeLength+speed*dt,1.15f,6);
+ }
  readonly Vector3[] rope=new Vector3[Links+1],prior=new Vector3[Links+1];
  LineRenderer cord;
  int towStamp,towRole;
  float tension,overload;
  bool threaded;
  void SetTow(int role,int stamp){
-  towStamp=stamp;towRole=role;threaded=false;tension=overload=0;
+  ropeLength=6;towStamp=stamp;towRole=role;threaded=false;tension=overload=0;
   if(cord)cord.enabled=false;
  }
  void TowTick(float dt){
@@ -26,9 +30,13 @@ public partial class Walk {
   if(towRole==0||paused||dt<=0)return;
   if(gap>10){SetTow(0,towStamp+1);return;}
   bool lead=(towRole==1)==hosting;
+  if(lead&&!checkMode)Winch((Input.GetKey(KeyCode.I)?1:0)-(Input.GetKey(KeyCode.U)?1:0),dt);
   var hook=new Vector3(0,.64f,-.7f);var hitch=new Vector3(0,.55f,.52f);
   var a=lead?pit.root.TransformPoint(hook):companion.root.TransformPoint(hook);
   var b=lead?companion.root.TransformPoint(hitch):pit.root.TransformPoint(hitch);
+  SolveTow(a,b,lead,dt);
+ }
+ void SolveTow(Vector3 a,Vector3 b,bool lead,float dt){
   if(!cord){
    cord=new GameObject("Буксировочный трос").AddComponent<LineRenderer>();
    cord.sharedMaterial=new Material(Resources.Load<Shader>("TowLine"));
@@ -53,8 +61,8 @@ public partial class Walk {
     for(int k=0;k<Links;k++){
      int i=pass%2==0?k:Links-1-k;
      var diff=rope[i+1]-rope[i];float len=diff.magnitude;
-     if(len<=RopeLength/Links)continue;
-     var correction=diff*(1-RopeLength/Links/len)*(i==0||i==Links-1?1:.5f);
+     if(len<=ropeLength/Links)continue;
+     var correction=diff*(1-ropeLength/Links/len)*(i==0||i==Links-1?1:.5f);
      if(i>0)rope[i]+=correction;
      if(i<Links-1)rope[i+1]-=correction;
     }
@@ -67,7 +75,7 @@ public partial class Walk {
   var da=Flat((rope[2]-a).normalized);var db=Flat((rope[Links-2]-b).normalized);
   var pull=lead?da:db;
   float rate=-Vector2.Dot(momentum,pull)-Vector2.Dot(peerVel,lead?db:da);
-  float stretch=length-RopeLength;
+  float stretch=length-ropeLength;
   float force=stretch>.01f?Clamp(stretch*3200+rate*360,0,3200):0;
   tension=Lerp(tension,force,1-Exp(-dt*18));
   overload=stretch>1.45f?overload+dt:0;
