@@ -20,6 +20,7 @@ public partial class Walk {
    dirt.Play();
    engineSound=pit.root.gameObject.AddComponent<SingleCylinder>();motor=engineSound.Init();
   }
+  kickTime=2;launchCrash=false;if(on){pit.kick=0;pit.Livery(outfit);}
   carriedSpeed=previousAngular=Vector3.zero;StartBalance();LeaveSeat();throttle=bars=0;ResetPosture();scm?.Reset();debt=0;pitchAssist=0;
   if(on){lift=launchY=0;heading=camYaw=yaw;momentum=Vector2.zero;compression=Verge.Alt(offset,z);heave=0;}
   riding=on;auto=false;velocity=spin=slide=steer=orbit=slip=0;
@@ -31,7 +32,7 @@ public partial class Walk {
  static Vector2 Axis(float degrees)=>new Vector2(Sin(degrees*Deg2Rad),Cos(degrees*Deg2Rad));
  static float Soft(Vector2 p,float rain)=>MudBed.Sample(p,rain);
  void Ride(float dt){
-  hit=false;
+  hit=false;KickInput(dt);
   float input=(Input.GetKey(KeyCode.W)?1:0)-(Input.GetKey(KeyCode.S)?1:0);
   bool brake=lockTest||(!checkMode&&Input.GetKey(KeyCode.Space));
   frontHeld=checkMode?frontTest:Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift);
@@ -57,12 +58,13 @@ public partial class Walk {
    bool stopping=gas*speedNow<-.25f;
    float depth=Max(0,earth.Depth(p-f*.59f));
    mud=Soft(p-f*.59f,storm);
-   float demand=gas>0?22:gas<0?-4:speedNow;
-   if(!brake)spin=MoveTowards(spin,stopping?0:demand,h*(gas==0?32:10+9*mud));
+   float demand=gas>0?16*gas:gas<0?3.2f*gas:speedNow;
+   if(!brake)spin=MoveTowards(spin,stopping?0:demand,h*(gas==0?32:5.1f+7*mud));
    if(!frontHeld&&!brake&&lift<.04f)spin=MoveTowards(spin,speedNow,h*4*(1-mud));
    slip=Abs(spin-speedNow);
    float slope=(earth.Height(p+f*.59f)-earth.Height(p-f*.59f))/1.18f;
    float next=MudBed.Advance(speedNow,spin,mud,depth,slope,h,brake,lift<.04f);
+   next=Clamp(next,-4,16);
    if(stuck)next=manual?pushSign:0;
    if(frontHeld)next=MoveTowards(speedNow,0,h*5);
    heading+=steer*Clamp(next*25,-88,88)*h/(1+.032f*Abs(next));
@@ -95,13 +97,13 @@ public partial class Walk {
   float back=earth.Height(rearPoint),front=earth.Height(p+Axis(heading)*.59f);
   float target=(front+back)*.5f;
   float tilt=Atan((back-front)/1.18f)*Rad2Deg;
-  float previous=root.position.y;
+  float previous=root.position.y-.59f*Sin(pitchAssist*Deg2Rad);
   if(dt>0&&Abs(previous-target)<4&&Vector2.Distance(new Vector2(root.position.x,root.position.z),p)<2){
    launchY-=dt*12;
    lift=Max(0,previous+launchY*dt-target);
    if(lift<=0){if(launchY< -8.5f)hit=true;launchY=Clamp((target-previous)/dt,-6,6);}
   }else lift=launchY=0;
-  pitchAssist=MoveTowards(pitchAssist,pullUp?27:0,dt*62);
+  pitchAssist=MoveTowards(pitchAssist,pullUp?27*InverseLerp(.8f,4,velocity):0,dt*44);
   tilt-=pitchAssist;
   root.position=new Vector3(p.x,target+lift+.59f*Sin(pitchAssist*Deg2Rad),z);
   float lean=-steer*Min(velocity*2,22);

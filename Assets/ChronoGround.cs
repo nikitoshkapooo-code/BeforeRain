@@ -15,6 +15,7 @@ sealed class ChronoGround : IDisposable {
  public int cells;
  public ChronoGround(){
 #if UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
+  if(Array.IndexOf(Environment.GetCommandLineArgs(),"-portable")>=0)return;
   try{
    if(RuntimeInformation.ProcessArchitecture!=Architecture.Arm64)return;
    rig=mud_create();
@@ -32,6 +33,8 @@ sealed class ChronoGround : IDisposable {
  public readonly float[] state=new float[25];
  public void Reset(){if(bike!=IntPtr.Zero)bike_destroy(bike);bike=IntPtr.Zero;}
  public void Dispose(){Reset();if(Ready){mud_destroy(rig);rig=IntPtr.Zero;}}
+ [DllImport("RainSCM")] static extern void bike_contact(IntPtr bike,float x,float y,float vx,float vy);
+ public void Contact(Vector2 dp,Vector2 dv){if(bike!=IntPtr.Zero)bike_contact(bike,dp.x,dp.y,dv.x,dv.y);}
  public void Bump(Vector2 n,float d)=>bike_bump(bike,n.x,n.y,d);
  static float Height(float x,float z)=>Verge.Alt(x-Verge.Bend(z),z);
  public bool Run(SoftEarth earth,Vector2 p,float yaw,float gas,float turn,float wet,bool brake,bool wheelie,bool frontBrake,int rider,float h){

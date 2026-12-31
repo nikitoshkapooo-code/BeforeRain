@@ -5,3 +5,4 @@ _bike_create
 _bike_destroy
 _bike_bump
 _bike_run
+_bike_contact

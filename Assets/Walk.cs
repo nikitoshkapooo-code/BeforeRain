@@ -57,7 +57,9 @@ public partial class Walk:MonoBehaviour {
   Place(0);
  }
  void Start(){
+  outfit=Clamp(PlayerPrefs.GetInt("Jersey",0),0,4);
   checkMode=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-raincheck")>=0;
+  if(!checkMode&&!Application.isEditor)StartCoroutine(CheckRelease());
   Setup();LoadDisplay();
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-raincheck")>=0)StartCoroutine(Check());
  }
@@ -300,7 +302,8 @@ public partial class Walk:MonoBehaviour {
    if(angle>180)angle-=360;
    if(angle!=0&&axis.sqrMagnitude>0)previousAngular=Vector3.ClampMagnitude(axis*(angle*Deg2Rad/Max(.001f,dt)),7);
    else previousAngular=Vector3.zero;
-   if(hit&&!testing){Fall();return;}}else{
+   Duel();if(!riding)return;
+   if(launchCrash||(hit&&!testing)){launchCrash=false;Fall();return;}}else{
   yaw+=Input.GetAxisRaw("Mouse X")*sensitivity;
   pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sensitivity,-79,79);
   Vector2 input=new Vector2(Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical"));
@@ -362,15 +365,19 @@ public partial class Walk:MonoBehaviour {
    return;
   }
   GUI.color=new Color(.025f,.034f,.064f,.77f);GUI.DrawTexture(new Rect(0,0,514,h),Texture2D.whiteTexture);GUI.color=Color.white;
+  ReleasePanel();
   float y=h*.5f-325;
   Text("Д О Р О Г А     /     1 2   К М",54,y,16,cream);
   Text(arrived?"Доехали.":"До грозы",50,y+32,66,Color.white);
   Text(started?$"{z/1000:0.00} км     ·     "+(trial?"Пробная прогулка":"Просёлочная дорога"):"Магистраль, грязь, гравий и болото.",54,y+126,21,Color.white);
   y+=153;
   bool Button(string a){
-   Rect r=new Rect(55,y,399,39);bool hover=r.Contains(Event.current.mousePosition);
+   Rect r=new Rect(55,y,399,33);bool hover=r.Contains(Event.current.mousePosition);
    GUI.color=hover?cream:new Color(1,1,1,.11f);GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;
-   Text(a,70,y+8,20,hover?Color.black:Color.white);y+=39;return GUI.Button(r,"",GUIStyle.none);
+   Text(a,70,y+5,19,hover?Color.black:Color.white);y+=35;return GUI.Button(r,"",GUIStyle.none);
+  }
+  if(Button("Куртка   ·   "+outfits[outfit]+"    ›")){
+   outfit=(outfit+1)%outfits.Length;PlayerPrefs.SetInt("Jersey",outfit);PlayerPrefs.Save();pit?.Livery(outfit);
   }
   if(Button(link==null?"Заезд вдвоём   ·   локальная сеть":"Заезд вдвоём   ·   соединение"))lobby=true;
   if(link!=null){
@@ -395,6 +402,6 @@ public partial class Walk:MonoBehaviour {
   if(Button(lightning?"Вспышки молний   ·   вкл":"Вспышки молний   ·   выкл"))lightning=!lightning;
   if(Button(mute?"Включить звук":"Выключить звук")){mute=!mute;AudioListener.volume=mute?0:1;}
   Text("Shift  передний    Пробел  задний    Ctrl  дыбы",54,h-94,17,cream);
-  Text("Tab  вид    C  центр    B  байк    L  фара    H  путь",54,h-64,17,cream);
+  Text("Q / E  пинки     Tab  вид    B  байк    H  путь",54,h-64,17,cream);
  }
 }

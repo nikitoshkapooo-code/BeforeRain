@@ -69,6 +69,9 @@ partial class PitModel {
    down.y=Clamp(body.InverseTransformPoint(world).y,.018f,.225f);
    boot=Vector3.Lerp(boot,down,SmoothStep(0,1,plant));
    Vector3 startLeg=thigh+move;
+   float strike=Clamp01(s*kick);
+   boot=Vector3.Lerp(boot,startLeg+P(s*.707f,-.08f,.095f),strike);
+   boot.y+=Sin(strike*PI)*.22f;
    var legAxis=(boot-startLeg).normalized;
    float len=Vector3.Distance(startLeg,boot);
    float l1=Vector3.Distance(knee,thigh),l2=Vector3.Distance(foot,knee);

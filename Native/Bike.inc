@@ -186,6 +186,14 @@ struct Bike {
 extern "C" {
 void* bike_create(float x,float y,float z,float yaw){try{return new Bike(x,y,z,yaw);}catch(...){return nullptr;}}
 void bike_destroy(void* b){delete static_cast<Bike*>(b);}
+void bike_contact(void* b,float dx,float dy,float vx,float vy){
+ if(!b)return;
+ Bike* bike=static_cast<Bike*>(b);
+ for(B body:{bike->frame,bike->hub[0],bike->hub[1]}){
+  body->SetPos(body->GetPos()+V(dx,dy,0));
+  body->SetPosDt(body->GetPosDt()+V(vx,vy,0));
+ }
+}
 void bike_bump(void* b,float x,float y,float dep){static_cast<Bike*>(b)->bump(x,y,dep);}
 int bike_run(void* b,void* rig,float dt,float* in,Cell* nodes,int size,float* out){
  try{return static_cast<Bike*>(b)->run(*static_cast<Rig*>(rig),dt,in,nodes,size,out);}catch(...){return -1;}

@@ -29,6 +29,7 @@ public partial class Walk {
  void Disconnect(){
   if(link!=null){link.Close();link=null;Application.runInBackground=oldBackground;}
   if(companion!=null&&companion.root)companion.root.gameObject.SetActive(false);
+  attackId=peerAttack=contactSeq=remoteSeq=lastStrike=0;peerTime=2;nextImpact=0;
   seen=false;other=null;serial=remoteDone=peerMode=0;received=-1;nextSend=0;
  }
  void ConnectRide(bool host){
@@ -41,7 +42,7 @@ public partial class Walk {
    }
    oldBackground=Application.runInBackground;
    link=new UdpClient(host?ridePort:0);link.Client.Blocking=false;Application.runInBackground=true;
-   Begin(0,true);offset=host?4.7f:6.25f;Mount(true);lobby=false;
+   Begin(0,true);offset=host?4.7f:5.72f;Mount(true);lobby=false;
   }catch(System.Exception e){Disconnect();notice=e.Message;}
  }
  void NetworkTick(){
@@ -51,14 +52,22 @@ public partial class Walk {
   try{
    for(int k=0;k<32&&link.Available>0;k++){
     IPEndPoint src=null;var packet=link.Receive(ref src);
-    if(packet.Length!=56||!Local(src.Address)||(other!=null&&!src.Equals(other)))continue;
+    if((packet.Length!=100&&packet.Length!=340)||!Local(src.Address)||(other!=null&&!src.Equals(other)))continue;
     using var r=new BinaryReader(new MemoryStream(packet));
-    if(r.ReadInt32()!=0x52444D32||r.ReadInt32()!=secret)continue;
+    if(r.ReadInt32()!=0x52444D33||r.ReadInt32()!=secret)continue;
     int tick=r.ReadInt32(),mode=r.ReadInt32(),tasks=r.ReadInt32();
     var p=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
     var a=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
     float speed=r.ReadSingle(),stance=r.ReadSingle(),clock=r.ReadSingle();
     if(tick<=received||mode<0||mode>2||!(p.sqrMagnitude<4e8f&&a.sqrMagnitude<5e5f&&Abs(speed)<100&&Abs(stance)<2&&clock>=0&&clock<=24))continue;
+    int skin=r.ReadInt32(),attack=r.ReadInt32(),side=r.ReadInt32();
+    float phase=r.ReadSingle();
+    var vel=new Vector2(r.ReadSingle(),r.ReadSingle());
+    int collision=r.ReadInt32();
+    var dp=new Vector2(r.ReadSingle(),r.ReadSingle());var dv=new Vector2(r.ReadSingle(),r.ReadSingle());
+    if(packet.Length!=(mode==2?340:100)||!(vel.sqrMagnitude<10000&&phase>=0&&phase<=2&&dp.sqrMagnitude<.25f&&dv.sqrMagnitude<230)||side< -1||side>1)continue;
+    if(!hosting&&seen&&collision>remoteSeq)Deflect(dp,dv);
+    remoteSeq=collision;peerVel=vel;peerAttack=attack;peerTime=phase;peerSide=side;
     received=tick;other=src;targetPos=p;targetRot=Quaternion.Euler(a);peerMode=mode;peerSpeed=speed;peerStand=stance;peerHour=clock;
     remoteDone=tasks&15;visits|=remoteDone;lastPacket=now;
     if(!seen){
@@ -66,16 +75,30 @@ public partial class Walk {
      companion.root.SetPositionAndRotation(p,targetRot);
      Debug.Log("LAN peer connected");
     }
+    companion.Livery(skin);
+    if(mode==2)foreach(var part in companion.parts){
+     var bp=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
+     var ba=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
+     if(bp.sqrMagnitude<10000&&ba.sqrMagnitude<5e5f)part.SetLocalPositionAndRotation(bp,Quaternion.Euler(ba));
+    }
    }
    if(other!=null&&now>=nextSend){
     nextSend=now+.05f;
-    using var mem=new MemoryStream(56);using var b=new BinaryWriter(mem);
-    b.Write(0x52444D32);b.Write(secret);b.Write(++serial);b.Write(riding?1:crash&&!walkingBack?2:0);b.Write(visits);
+    using var mem=new MemoryStream(340);using var b=new BinaryWriter(mem);
+    b.Write(0x52444D33);b.Write(secret);b.Write(++serial);b.Write(riding?1:crash&&!walkingBack?2:0);b.Write(visits);
     var p=riding||crash&&!walkingBack?pit.root.position:eye.transform.position;
     var a=pit.root.eulerAngles;
     b.Write(p.x);b.Write(p.y);b.Write(p.z);b.Write(a.x);b.Write(a.y);b.Write(a.z);
     b.Write(velocity);b.Write(standing);b.Write(hour);
-    link.Send(mem.GetBuffer(),56,other);
+    b.Write(outfit);b.Write(attackId);b.Write(kickSide);b.Write(kickTime);
+    b.Write(momentum.x);b.Write(momentum.y);b.Write(contactSeq);
+    b.Write(sentDp.x);b.Write(sentDp.y);b.Write(sentDv.x);b.Write(sentDv.y);
+    if(crash&&!walkingBack)foreach(var rb in bones){
+     var rel=pit.body.InverseTransformPoint(rb.position);
+     var ang=(Quaternion.Inverse(pit.body.rotation)*rb.rotation).eulerAngles;
+     b.Write(rel.x);b.Write(rel.y);b.Write(rel.z);b.Write(ang.x);b.Write(ang.y);b.Write(ang.z);
+    }
+    link.Send(mem.GetBuffer(),(int)mem.Length,other);
    }
   }catch(SocketException e){if(e.SocketErrorCode!=SocketError.WouldBlock)notice=e.Message;}
   if(companion==null)return;
@@ -86,7 +109,8 @@ public partial class Walk {
   if(!draw)return;
   float dt=Time.unscaledDeltaTime,f=1-Exp(-18*dt);
   t.SetPositionAndRotation((targetPos-t.position).sqrMagnitude>100?targetPos:Vector3.Lerp(t.position,targetPos,f),Quaternion.Slerp(t.rotation,targetRot,f));
-  companion.SuitVisible(peerMode==1);companion.ShowGloves(peerMode==1);
+  if(peerMode==2)return;
+  companion.kick=peerSide*Extend(peerTime);
   companion.rear.Rotate(Vector3.right,peerSpeed*dt*190);companion.front.Rotate(Vector3.right,peerSpeed*dt*190);
   companion.Animate(dt,0,peerSpeed,0,0,0,peerStand,0,0,0,0,0);
  }
@@ -117,11 +141,16 @@ public partial class Walk {
   address="127.0.0.1";pin="317120";ConnectRide(host);testing=true;benchGas=0;
   float stop=Time.realtimeSinceStartup+65;
   while(!Online&&Time.realtimeSinceStartup<stop)yield return null;
-  if(host)visits=1;benchGas=.55f;orbit=host?-34:34;range=5;
+  if(host)visits=1;
+  outfit=host?1:2;pit.Livery(outfit);orbit=host?-34:34;range=4;
+  yield return new WaitForSecondsRealtime(.55f);
+  if(host)StartKick(1);
+  yield return new WaitForSecondsRealtime(.285f);Capture(host?"strike":"struck");
+  yield return new WaitForSecondsRealtime(.55f);Debug.Log("TEST knocked "+(crash!=null)+" remote "+peerMode);
   yield return new WaitForSecondsRealtime(2);
   Debug.Log("TEST network "+Online+" received "+received+" shared "+visits+" drawn "+(companion!=null&&companion.root.gameObject.activeSelf));
   Capture(host?"lanhost":"lanclient");Disconnect();
-  if(host)yield return StopsTest();
+
   Debug.Log("DONE");Application.Quit();
  }
 }

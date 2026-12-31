@@ -1,8 +1,8 @@
 Shader "Rain/Enduro" {
-Properties { _MainTex("Base",2D)="white"{} _Photo("Face",2D)="white"{} _Skin("Portrait",Float)=0 }
+Properties { _Jersey("Jersey",Color)=(0,0,0,0)  _MainTex("Base",2D)="white"{} _Photo("Face",2D)="white"{} _Skin("Portrait",Float)=0 }
 SubShader { Cull Off Pass {
 CGPROGRAM
-float4 _DayTint;
+float4 _DayTint,_Jersey;
 #pragma vertex vert
 #pragma fragment frag
 #include "UnityCG.cginc"
@@ -17,6 +17,10 @@ if(dot(N,V)<0)N=-N;
 float3 L=normalize(float3(-.6,.74,.3));
 float spec=pow(saturate(dot(N,normalize(L+V))),28);
 float3 tex=tex2D(_MainTex,i.uv).rgb;
+if(_Skin>.5&&_Jersey.a>.5){
+ float mask=smoothstep(.085,.29,tex.r-max(tex.g,tex.b)*1.45);
+ tex=lerp(tex,_Jersey.rgb*tex.r+tex.g*.13,mask);
+}
 float height=i.w.y-_BikeCenter.y;
 float3 clay=tex2D(_Splatter,i.uv*4).rgb;
 float flecks=tex2D(_Splatter,i.uv*10).g;
