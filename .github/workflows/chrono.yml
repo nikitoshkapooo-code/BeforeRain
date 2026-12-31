@@ -27,7 +27,7 @@ jobs:
           sed 's/^_//' exports >> RainSCM.def
           cat >> src/src/chrono_vehicle/CMakeLists.txt <<'END'
 
-          add_library(RainSCM SHARED ../../../Soil.cpp ../../../RainSCM.def ChTerrain.cpp ChWorldFrame.cpp ChVehicleModelData.cpp terrain/SCMTerrain.cpp)
+          add_library(RainSCM SHARED ../../../Soil.cpp ../../../RainSCM.def ChTerrain.cpp ChWorldFrame.cpp ChVehicleModelData.cpp terrain/SCMTerrain.cpp ${CV_STB_FILES})
           set_target_properties(RainSCM PROPERTIES COMPILE_FLAGS "${CXX_FLAGS}")
           target_compile_definitions(RainSCM PRIVATE NOMINMAX _USE_MATH_DEFINES CH_IGNORE_DEPRECATED)
           target_link_libraries(RainSCM PRIVATE ChronoEngine)
@@ -38,8 +38,10 @@ jobs:
           cmake --build build --target ridecheck -j 4
           cp "$(find build -iname RainSCM.dll | head -1)" .
           cp "$(find build -iname ridecheck.exe | head -1)" .
+          dumpbin //DEPENDENTS RainSCM.dll
           ./ridecheck.exe
-      - uses: actions/upload-artifact@v4
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: RainSCM
           path: Native/RainSCM.dll
