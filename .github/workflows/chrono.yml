@@ -1,0 +1,46 @@
+name: Chrono Windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['Native/**', '.github/workflows/chrono.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Native
+          persist-credentials: false
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - shell: bash
+        working-directory: Native
+        run: |
+          set -eo pipefail
+          git clone --depth 1 --branch 9.0.1 --filter=blob:none --sparse https://github.com/projectchrono/chrono.git src
+          (cd src && git sparse-checkout set src cmake && mkdir -p data && git apply ../Chrono.patch)
+          curl -fsSL --retry 3 https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz | tar xz
+          printf 'EXPORTS\n' > RainSCM.def
+          sed 's/^_//' exports >> RainSCM.def
+          cat >> src/src/chrono_vehicle/CMakeLists.txt <<'END'
+
+          add_library(RainSCM SHARED ../../../Soil.cpp ../../../RainSCM.def ChTerrain.cpp ChWorldFrame.cpp ChVehicleModelData.cpp terrain/SCMTerrain.cpp)
+          set_target_properties(RainSCM PROPERTIES COMPILE_FLAGS "${CXX_FLAGS}")
+          target_compile_definitions(RainSCM PRIVATE NOMINMAX _USE_MATH_DEFINES CH_IGNORE_DEPRECATED)
+          target_link_libraries(RainSCM PRIVATE ChronoEngine)
+          add_executable(ridecheck ../../../ride.cpp)
+          target_link_libraries(ridecheck PRIVATE RainSCM)
+          END
+          cmake -G Ninja -B build -S src -DCMAKE_BUILD_TYPE=Release -DEIGEN3_INCLUDE_DIR="$(cygpath -m "$PWD/eigen-3.4.0")" -DBUILD_DEMOS=OFF -DENABLE_MODULE_VEHICLE=ON -DENABLE_MODULE_VEHICLE_COSIM=OFF -DENABLE_OPENMP=OFF -DBUILD_SHARED_LIBS=OFF -DUSE_MSVC_STATIC_RUNTIME=ON
+          cmake --build build --target ridecheck -j 4
+          cp "$(find build -iname RainSCM.dll | head -1)" .
+          cp "$(find build -iname ridecheck.exe | head -1)" .
+          ./ridecheck.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RainSCM
+          path: Native/RainSCM.dll
+          if-no-files-found: error
