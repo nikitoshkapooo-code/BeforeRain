@@ -43,6 +43,8 @@ jobs:
           Set-Content game/keep.txt 'unrelated'
           $sim=Start-Process powershell.exe -ArgumentList '-NoProfile -Command Start-Sleep 5' -PassThru
           $env:RAIN_PID=$sim.Id
+          # Windows PowerShell must load its own built-in modules, not the runner pwsh modules.
+          $env:PSModulePath="$env:SystemRoot\System32\WindowsPowerShell\v1.0\Modules"
           $up=Start-Process powershell.exe -ArgumentList "-NoProfile -NonInteractive -EncodedCommand $code" -PassThru
           Start-Sleep 2
           if ($up.HasExited -or (Get-Content game/BeforeRain.exe -Raw).Trim() -ne 'old'){throw 'Did not wait'}
