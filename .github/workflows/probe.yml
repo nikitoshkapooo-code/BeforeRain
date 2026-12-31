@@ -1,0 +1,32 @@
+name: Windows Unity probe
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft release tag
+        required: true
+      sha256:
+        description: Windows zip SHA256
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-2022
+    steps:
+      - name: Fetch and verify Windows player
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          HASH: ${{ inputs.sha256 }}
+        run: |
+          gh release download "$env:TAG" -R "$env:GITHUB_REPOSITORY" -p BeforeRain-Windows.zip
+          if ((Get-FileHash BeforeRain-Windows.zip).Hash -ne $env:HASH) { throw 'Checksum mismatch' }
+          Expand-Archive BeforeRain-Windows.zip game
+      - name: Exercise Chrono through Unity
+        run: |
+          $log = "$pwd/probe.log"
+          $p = Start-Process ./game/BeforeRain.exe -ArgumentList "-batchmode -nographics -chrono-probe -logFile $log" -PassThru
+          if (!$p.WaitForExit(90000)) { $p.Kill(); throw 'Timeout' }
+          Get-Content $log | Select-Object -Last 40
+          if ($p.ExitCode -ne 0 -or !(Select-String -Quiet -Path $log -Pattern 'CHRONO_PROBE PASS')) { throw 'Probe failed' }
