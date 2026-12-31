@@ -14,12 +14,16 @@ sealed class ChronoGround : IDisposable {
  public float pull,load,burial;
  public int cells;
  public ChronoGround(){
-#if UNITY_STANDALONE_OSX || UNITY_EDITOR_OSX
+#if UNITY_EDITOR_WIN || UNITY_EDITOR_OSX || (!UNITY_EDITOR && (UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX))
   if(Array.IndexOf(Environment.GetCommandLineArgs(),"-portable")>=0)return;
   try{
+#if UNITY_EDITOR_WIN || (!UNITY_EDITOR && UNITY_STANDALONE_WIN)
+   if(IntPtr.Size!=8)return;
+#else
    if(RuntimeInformation.ProcessArchitecture!=Architecture.Arm64)return;
+#endif
    rig=mud_create();
-   Debug.Log("SCM arm64 active="+Ready);
+   Debug.Log("RainSCM "+Application.platform+" active="+Ready);
   }catch(Exception e){Debug.LogWarning(e.Message);}
 #endif
  }
@@ -36,6 +40,21 @@ sealed class ChronoGround : IDisposable {
  [DllImport("RainSCM")] static extern void bike_contact(IntPtr bike,float x,float y,float vx,float vy);
  public void Contact(Vector2 dp,Vector2 dv){if(bike!=IntPtr.Zero)bike_contact(bike,dp.x,dp.y,dv.x,dv.y);}
  public void Bump(Vector2 n,float d)=>bike_bump(bike,n.x,n.y,d);
+ public bool Probe(){
+  if(!Ready)return false;
+  bike=bike_create(0,0,0,0);
+  if(bike==IntPtr.Zero)return false;
+  int changes=0;
+  for(int i=0;i<720;i++){
+   input[0]=i>120?1:0;input[2]=.88f;input[3]=i<300?1:0;
+   if(i==500)Contact(Vector2.zero,new Vector2(.35f,0));
+   int n=bike_run(bike,rig,1f/180,input,nodes,nodes.Length,state);
+   if(n<0||n>nodes.Length||System.Array.Exists(state,v=>!float.IsFinite(v)))return false;
+   changes+=n;
+  }
+  Debug.Log($"RainSCM probe distance={state[1]} suspension={state[12]}/{state[13]} cells={changes}");
+  return changes>0&&Mathf.Abs(state[1])>.1f;
+ }
  static float Height(float x,float z)=>Verge.Alt(x-Verge.Bend(z),z);
  public bool Run(SoftEarth earth,Vector2 p,float yaw,float gas,float turn,float wet,bool brake,bool wheelie,bool frontBrake,int rider,float h){
   if(bike==IntPtr.Zero){

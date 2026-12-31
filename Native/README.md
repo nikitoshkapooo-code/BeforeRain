@@ -1,4 +1,4 @@
-# RainSCM для Apple Silicon
+# RainSCM для Apple Silicon и Windows x64
 
 Библиотека libRainSCM.dylib уже собрана. Для пересборки в чистом каталоге Native запустите bash rebuild.sh с установленными Xcode Command Line Tools и Python 3 с pip. Скрипт загружает Project Chrono 9.0.1, Eigen 3.4.0, CMake и Ninja. Изначальная сборка прошла по этим шагам вручную. Исходники Chrono доступны на https://github.com/projectchrono/chrono/tree/9.0.1 . Лицензия находится в Assets/StreamingAssets/ChronoLicense.txt. Включённый поднабор ядра не предназначен для общего моделирования оболочек и конечных элементов.
 
@@ -18,3 +18,5 @@ Unity передаёт высоты дороги. Два цилиндра в SCM
 
 ## Передний тормоз
 Флаг 4 отвечает за передний тормоз, 8 задаёт твёрдый асфальт с пружинно-демпферным контактом, 16 — гравий. На грунте работает SCM. При удержании переднего тормоза и подаче газа с малой скорости задняя шина переходит в скольжение. Прогон на четырёх покрытиях — sed 's/ride/burn/g' rideTest | bash.
+
+Windows x64 собирается из тех же Soil.cpp и Bike.inc через .github/workflows/chrono.yml (MSVC, Chrono 9.0.1, Eigen 3.4.0). После изменения кода скачайте артефакт RainSCM, замените Assets/Plugins/x86_64/RainSCM.dll и пересоберите игру. Для проверки запустите BeforeRain.exe -batchmode -nographics -chrono-probe -logFile probe.log и проверьте строку CHRONO_PROBE PASS. Ключ -portable отключает Chrono для диагностики.

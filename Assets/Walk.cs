@@ -57,6 +57,15 @@ public partial class Walk:MonoBehaviour {
   Place(0);
  }
  void Start(){
+  if(!Application.isEditor&&System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-chrono-probe")>=0){
+   enabled=false;
+   using(var probe=new ChronoGround()){
+    bool ok=probe.Probe();
+    Debug.Log("CHRONO_PROBE "+(ok?"PASS":"FAIL"));
+    Application.Quit(ok?0:1);
+   }
+   return;
+  }
   outfit=Clamp(PlayerPrefs.GetInt("Jersey",0),0,4);
   checkMode=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-raincheck")>=0;
   if(!checkMode&&!Application.isEditor)StartCoroutine(CheckRelease());
