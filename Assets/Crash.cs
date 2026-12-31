@@ -87,7 +87,7 @@ public partial class Walk {
  }
  void Fall(){
   if(crash||!riding)return;
-  LeaveSeat();riding=false;auto=false;engineSound.StopRide();fallen=0;
+  LoseBattery();LeaveSeat();riding=false;auto=false;engineSound.StopRide();fallen=0;
   crash=new GameObject("Падение");
   parked=pit.root.position;GroundNear(parked);
   Vector3 velocity=new Vector3(momentum.x,scm.Ready?scm.state[5]:launchY,momentum.y);

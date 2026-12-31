@@ -8,6 +8,7 @@ float4 _DayTint;
 #pragma vertex vert
 #pragma fragment frag
 #include "UnityCG.cginc"
+ float3 _RescuePoint;float _RescueLit;
 sampler2D _Mat,_PoolView,_CloudMap;
 float4x4 _MirrorVP;
 float4 _Wake[10];
@@ -70,6 +71,11 @@ float4 frag(io i):SV_Target{
   float bubble=(1-smoothstep(.006,.016,abs(r-.11*sqrt(t))))*(1-smoothstep(.78,.98,t));
   float pop=(1-smoothstep(.006,.022,abs(r-.11-.36*t)))*(1-t);
   col+=float3(.16,.144,.103)*(bubble+pop)*step(.81,seed)*(1-smoothstep(4,14,d))*(1-cover);
+ }
+ if(_RescueLit>.5){
+   float3 toBeacon=i.w-_RescuePoint;
+   float pulse=.14+.86*smoothstep(.86,.99,dot(normalize(toBeacon.xz+.0001),float2(cos(_Time.y*2),sin(_Time.y*2))));
+   col+=float3(1,.72,.26)*pulse*exp(-length(toBeacon)*.12);
  }
  col+=foam*.22+length(ripple)*.48+_Flash*.39;
  col=lerp(col,float3(.23,.29,.36),smoothstep(9,53,d));

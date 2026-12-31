@@ -29,7 +29,7 @@ public partial class Walk {
  void Disconnect(){
   if(link!=null){link.Close();link=null;Application.runInBackground=oldBackground;}
   if(companion!=null&&companion.root)companion.root.gameObject.SetActive(false);
-  SetTow(0,0);lastPose=-1;Shader.SetGlobalFloat("_PeerPower",0);
+  peerLit=false;SetTow(0,0);lastPose=-1;Shader.SetGlobalFloat("_PeerPower",0);
   attackId=peerAttack=contactSeq=remoteSeq=lastStrike=0;peerTime=2;nextImpact=0;
   seen=false;other=null;serial=remoteDone=peerMode=0;received=-1;nextSend=0;
  }
@@ -71,6 +71,7 @@ public partial class Walk {
     float facing=r.ReadSingle();int flags=r.ReadInt32(),stamp=r.ReadInt32();
     int role=(flags>>2)&3;
     if(!(feet.sqrMagnitude<4e8f&&float.IsFinite(facing))||role>2||stamp<0||stamp>1000000)continue;
+    peerLit=(flags&(1<<24))!=0;
     vanPull=Max(vanPull,Clamp01(((flags>>14)&1023)/1000f));
     walkerTarget=feet;walkerYaw=facing;peerSignals=flags;
     if(stamp>towStamp||(stamp==towStamp&&role!=towRole&&!hosting))SetTow(role,stamp);
@@ -108,7 +109,7 @@ public partial class Walk {
     var feet=Verge.Point(offset,z);
     b.Write(feet.x);b.Write(feet.y);b.Write(feet.z);b.Write(yaw);
     bool braking=frontHeld||lockTest||Input.GetKey(KeyCode.Space)||Input.GetKey(KeyCode.S);
-    b.Write((lights?1:0)|(braking?2:0)|(towRole<<2)|(RoundToInt(ropeLength*100)<<4)|(RoundToInt(vanPull*1000)<<14));b.Write(towStamp);
+    b.Write((lights?1:0)|(braking?2:0)|(towRole<<2)|(RoundToInt(ropeLength*100)<<4)|(RoundToInt(vanPull*1000)<<14)|(freight==Freight.Lit?1<<24:0));b.Write(towStamp);
     if(crash&&!walkingBack)foreach(var rb in bones){
      var rel=pit.body.InverseTransformPoint(rb.position);
      var ang=(Quaternion.Inverse(pit.body.rotation)*rb.rotation).eulerAngles;

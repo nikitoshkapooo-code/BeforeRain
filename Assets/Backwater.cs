@@ -17,6 +17,10 @@ static class Backwater {
  public static float Bar(int c,float d)=>(c==1?-1:1)*12*Sin(PI*Clamp01((d+40)/80))+2*Sin(.21f*d);
  public static float Deck(float x,float d)=> (1-SmoothStep(0,1,InverseLerp(1.05f,1.58f,Abs(x))))*
    (1-SmoothStep(0,1,InverseLerp(12,18,Abs(d))))*SmoothStep(0,1,InverseLerp(1.6f,3.3f,Abs(d)));
+ static float Distance(float x,float z,float ax,float az,float bx,float bz){
+  var line=new Vector2(bx-ax,bz-az);var p=new Vector2(x-ax,z-az);
+  return (p-line*Clamp01(Vector2.Dot(line,p)/line.sqrMagnitude)).magnitude;
+ }
  public static float Ground(float x,float z,float h,int c){
   float d=z-Z(c);x+=Verge.Bend(z)-Verge.Bend(Z(c));
   float w=Edge(x,d);if(w<=0)return h;
@@ -30,6 +34,13 @@ static class Backwater {
   if(c==0){
    float ramp=1-SmoothStep(0,1,InverseLerp(1.7f,4.6f,Abs(x+5)));
    bed=Lerp(bed,Lerp(-.94f,.18f,SmoothStep(0,1,InverseLerp(-15,-8,d))),ramp*(1-SmoothStep(0,1,InverseLerp(7,12,Abs(d+13)))));
+  }
+  if(c==0){
+   // A shallow horseshoe via the south bank, away from the rescue winch.
+   float track=Min(Distance(x,d,-17,-21,-8,-32),Distance(x,d,-8,-32,17,-32));
+   track=Min(track,Min(Distance(x,d,17,-32,26,-16),Distance(x,d,26,-16,26,14)));
+   track=Min(track,Distance(x,d,26,14,21,20));
+   bed=Lerp(bed,.16f*noise-.055f,1-SmoothStep(0,1,InverseLerp(1.42f,3.8f,track)));
   }
   if(c==2)bed=Lerp(bed,.52f-.019f*Cos(3*d),Deck(x,d));
   if(c==1){
@@ -245,10 +256,19 @@ public partial class Verge {
   int c=Backwater.Zone(index*32+16);if(c<0)return;
   float mid=Backwater.Z(c),cx=Bend(mid);
   void Block(float x,float z,float r){if(FloorToInt((mid+z)/32)==index)trunks.Add(new Vector3(cx+x,r,mid+z));}
+  if(c==0){
+   foreach(var post in new[]{new Vector2(-14,-28),new Vector2(-9,-34),new Vector2(1,-34),new Vector2(12,-34),new Vector2(21,-29),new Vector2(27,-19),new Vector2(28,-9),new Vector2(28,1),new Vector2(28,12),new Vector2(25,19)}){
+    if(FloorToInt((mid+post.y)/32)!=index)continue;
+    var bottom=new Vector3(cx+post.x,Backwater.Level(0)-1,mid+post.y);
+    Rod(bottom,bottom+Vector3.up*2,.056f,new Color(.3f,.21f,.09f));
+    Rod(bottom+Vector3.up*2,bottom+Vector3.up*2.35f,.078f,new Color(.03f,1,.65f));
+   }
+  }
   if(c==0){Block(-17,-8,2.88f);Block(21,13,2.88f);}
   for(int j=0;j<5;j++)Block((j%2==0?1:-1)*(9+j*2),-28+j*14,.53f);
   for(int i=0;i<75;i++){
    float z=index*32+R(.2f,31.8f),x=R(5,32)*(i%2==0?1:-1);
+   if(c==0&&(Abs(z-mid+32)<3||Abs(x-26)<3))continue;
    if(Abs(x-Backwater.Bar(c,z-mid))<3||Abs(x+5)<2.7f&&c==0)continue;
    var p=Point(cx+x-Bend(z),z);
    if(i%4==0&&Abs(x)>9&&!(c==0&&((Abs(x+17)<3&&Abs(z-mid+8)<12)||(Abs(x-21)<3&&Abs(z-mid-13)<12)))){

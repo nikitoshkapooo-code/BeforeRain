@@ -20,6 +20,7 @@ Shader "Rain/Field" {
 #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"
+ float3 _RescuePoint;float _RescueLit;
  sampler2D _Peat,_PeatN;
  sampler2D _Ballast,_Chips,_Chips_N;
  sampler2D _MainTex,_Soil,_Floor,_A,_B,_C;
@@ -335,6 +336,11 @@ Shader "Rain/Field" {
    scatter+=density*density*saturate(axial)*saturate(1-axial/25);
   }
   col+=float3(1,.84,.59)*scatter*stepLen*_BeamPower*(.005+.009*_Storm+.003*min(_MapFog,4));
+ }
+ if(_RescueLit>.5){
+   float3 toBeacon=i.w-_RescuePoint;
+   float pulse=.14+.86*smoothstep(.86,.99,dot(normalize(toBeacon.xz+.0001),float2(cos(_Time.y*2),sin(_Time.y*2))));
+   col+=float3(1,.72,.26)*pulse*exp(-length(toBeacon)*.12);
  }
  col*=max(.2,_MapLight);
  float fog=1-exp(-pow(d*max(.2,_MapFog)*lerp(.0095,.021,_Storm),1.6));

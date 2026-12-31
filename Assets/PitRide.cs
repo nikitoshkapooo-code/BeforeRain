@@ -44,7 +44,7 @@ public partial class Walk {
   bars=DriveAxis(bars,turn,dt);
   turn=bars*Lerp(1,.72f,InverseLerp(4,17,velocity));
   throttle=MoveTowards(throttle,gas,dt*(Abs(gas)<Abs(throttle)||gas*throttle<0?10:4.7f));
-  gas=brake?0:throttle;
+  gas=brake?0:throttle*(steady?.54f:1);
   var p=new Vector2(offset+Verge.Bend(z),z);
   float mud=Soft(p,storm);RiderInput(dt,ref gas,mud,p);if(manual)brake=false;
   if(scm.Ready){PhysicalRide(dt,p,gas,turn,brake,ref mud);}else{

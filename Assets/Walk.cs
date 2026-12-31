@@ -76,6 +76,7 @@ public partial class Walk:MonoBehaviour {
  bool checkMode;
  System.Collections.IEnumerator Check(){
   checkMode=true;Application.runInBackground=true;
+  if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-freightcheck")>=0){yield return FreightCheck();yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bogtour")>=0){yield return Tour();yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-marshcheck")>=0){yield return MarshProbe();yield break;}
   foreach(string arg in System.Environment.GetCommandLineArgs())if(arg=="-leader"||arg=="-guest"){yield return CoopTest(arg=="-leader");yield break;}
@@ -254,7 +255,7 @@ public partial class Walk:MonoBehaviour {
  }
  void Begin(float at,bool preview){
   if(hauling)DropVan();vanPull=vanSpeed=0;mireTip=null;
-  marshId=-1;marshHint=null;visits=0;hold=sprintStart=sprintResult=0;prevRoad=at;options=false;ClearCrash();Mount(false);trial=preview;started=true;arrived=false;Place(at);Pause(false);
+  NewRun();marshId=-1;marshHint=null;visits=0;hold=sprintStart=sprintResult=0;prevRoad=at;options=false;ClearCrash();Mount(false);trial=preview;started=true;arrived=false;Place(at);Pause(false);
  }
  // One short swept contact per tyre every 0.1 s, including the current frame.
  readonly Vector4[] stemPath=new Vector4[48],stemForce=new Vector4[48];
@@ -301,7 +302,7 @@ public partial class Walk:MonoBehaviour {
   float dt=Min(Time.deltaTime,.08f);departure=Max(0,departure-dt);Landmarks(dt);Stops(dt);Highway(dt);DayTick(dt);
   if(Input.GetKeyDown(KeyCode.H))showInfo=!showInfo;
   if(!checkMode&&Input.GetKeyDown(KeyCode.F))auto=!auto;
-  MarshTick(dt);BackwaterTick(dt);
+  MarshTick(dt);BackwaterTick(dt);LastRun(dt,!checkMode&&Input.GetKeyDown(KeyCode.J),!checkMode&&Input.GetKey(KeyCode.X));
   if(crash)TrackBike();
   if(crash&&!walkingBack){Shader.SetGlobalFloat("_BeamPower",0);CrashView(dt);Wind(dt);return;}
   if(!checkMode&&Input.GetKeyDown(KeyCode.B)){if(walkingBack)Recover();else Mount(!riding);}
@@ -365,6 +366,7 @@ public partial class Walk:MonoBehaviour {
   if(fpsOn)Text($"{1/Max(.001f,avgFrame):0} FPS    {activeScale}%",w-190,24,18,cream);
   if(options){DisplayPanel(h);return;}
   if(!paused){
+   if(runHint!=null)Text(runHint,24,201,18,shock>.2f?new Color(1,.4f,.22f):Color.white);
    if(mireTip!=null)Text(mireTip,24,171,17,cream);
    if(marshHint!=null)Text(marshHint,24,171,18,cream);
    if(link!=null)Text(Status(),24,76,17,cream);
