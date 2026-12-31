@@ -22,3 +22,9 @@
 - **PassDry** [Car passing by Doppler Highway.wav by HenKonen](https://freesound.org/people/HenKonen/sounds/682099/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · 4.94–9.3 с
 - **PassWet** [single car drives by on a wet country road field recording by Garuda1982](https://freesound.org/people/Garuda1982/sounds/613963/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · 11.5–16.3 с
 - **PassNear** [One car passing by by JPBILLINGSLEYJR](https://freesound.org/people/JPBILLINGSLEYJR/sounds/465397/) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · 3.54–7.2 с
+
+### Backwaters
+Field recordings from Freesound, trimmed to short loops, mixed to mono and faded at the boundaries.
+- [20180401.marsh-016.warbler.wav by dobroide](https://freesound.org/people/dobroide/sounds/424079/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Croaking Frogs by Breviceps](https://freesound.org/people/Breviceps/sounds/573584/), CC0
+- [mosquito buzz.flac by savvah](https://freesound.org/people/savvah/sounds/396333/), CC0

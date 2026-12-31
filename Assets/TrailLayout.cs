@@ -9,11 +9,13 @@ public static class TrailLayout {
   return (z>3000?-1:1)*24*SmoothStep(0,1,InverseLerp(110,25,d));
  }
  public static bool Clear(float x,float z){
+  if(Backwater.Zone(z)>=0&&Abs(x+Verge.Bend(z)-Verge.Bend(Backwater.Z(Backwater.Zone(z))))<32)return true;
   if(Abs(z-Rail)<5||Abs(z-River)<10)return true;
   float b=Branch(z);
   return b!=0&&Abs(x-b)<3.45f;
  }
  public static float Depth(float x,float z){
+  int c=Backwater.Zone(z);if(c>=0&&Abs(z-Backwater.Z(c))<48&&Abs(x+Verge.Bend(z)-Verge.Bend(Backwater.Z(c)))<39)return Max(0,Backwater.Level(c)-Verge.Alt(x,z));
   if(Marsh.Course(z)>=0&&Abs(x)<10&&Abs(Repeat(z,32)-16)<14)return Max(0,RouteSurface.Level(z)-Verge.Alt(x,z));
   if(Abs(z-River)>10)return 0;
   return Max(0,Water-Verge.Alt(x,z));

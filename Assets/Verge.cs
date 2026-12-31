@@ -225,7 +225,7 @@ public partial class Verge {
   if(index==34)trunks.Add(new Vector3(Bend(1098)-5,.69f,1098));
   if(index==375)for(int k=-9;k<=9;k++)for(int l=-6;l<=6;l++)
    if(Abs(k)==9||Abs(l)==6)trunks.Add(new Vector3(Bend(12000)+2+k*.5f,.32f,12009+l*.5f));
-  MarshProps(index);
+  MarshProps(index);FloodedWood(index);
   mesh=new Mesh{name="Verge "+index,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
   mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetUVs(0,uv);mesh.subMeshCount=tri.Length;
   for(int j=0;j<tri.Length;j++)mesh.SetTriangles(tri[j],j,false);

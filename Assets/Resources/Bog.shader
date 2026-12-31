@@ -1,5 +1,5 @@
 Shader "Rain/Bog" {
-Properties{_CloudMap("Clouds",2D)="gray"{}}
+Properties{_Mat("Rafts",2D)="white"{} _CloudMap("Clouds",2D)="gray"{}}
 SubShader{ Tags{"Queue"="Transparent-20" "RenderType"="Transparent"}
 Pass{ ZWrite Off Cull Off Blend SrcAlpha OneMinusSrcAlpha
 CGPROGRAM
@@ -8,7 +8,7 @@ float4 _DayTint;
 #pragma vertex vert
 #pragma fragment frag
 #include "UnityCG.cginc"
-sampler2D _PoolView,_CloudMap;
+sampler2D _Mat,_PoolView,_CloudMap;
 float4x4 _MirrorVP;
 float4 _Wake[10];
 float _Storm,_Flash,_BeamPower;
@@ -50,16 +50,31 @@ float4 frag(io i):SV_Target{
  float mixEdge=saturate(14*min(min(uv.x,1-uv.x),min(uv.y,1-uv.y)));
  float3 ray=reflect(-v,n);
  float3 sky=tex2D(_CloudMap,float2(.58+atan2(ray.x,ray.z)*.159,.593+asin(clamp(ray.y,-1,1))*.259)).rgb;
- float3 refl=lerp(sky*float3(.46,.51,.59),tex2D(_PoolView,uv).rgb,mixEdge);
+ float3 refl=lerp(sky*float3(.46,.51,.59),tex2D(_PoolView,saturate(uv)).rgb,mixEdge*.68);
  float fres=pow(1-saturate(dot(v,n)),4);
  float3 col=lerp(float3(.105,.119,.087),refl,.3+.67*fres);
  float3 L=normalize(_LampOrigin-i.w);
  float cone=smoothstep(.909,.995,dot(-L,_LampDir))*_BeamPower*(1-smoothstep(6,17,d));
  col+=float3(1,.86,.61)*cone*(.063+.37*pow(saturate(dot(normalize(v+L),n)),55));
+ float cover=0;
+ if(i.w.z>7200){
+  float2 adv=xy+float2(_Time.y*.009,.046*sin(_Time.y*.49+xy.x))+ripple*.64;
+  float3 leaf=tex2D(_Mat,adv*.53).rgb;
+  float island=.38+tex2D(_Mat,adv*.043).g*.43+.16*sin(adv.x*.49+sin(adv.y*.93))+.141*cos(adv.y*.58+adv.x*.63)+.079*sin(adv.y*2.8+adv.x*.64);
+  cover=smoothstep(.625,.745,island+(leaf.g-.29)*.51-foam*2);
+  col=lerp(col*float3(.78,.78,.64),float3(.149,.177,.081)*(.39+1.43*leaf.g)*(.75+.46*sin(adv.x*.28+adv.y*.19)*cos(adv.x*.41)),cover);
+  float2 cell=floor(xy*1.7);
+  float seed=frac(sin(dot(cell,float2(19.2,68.3)))*4571.57);
+  float t=frac(_Time.y*.39+seed*21);
+  float r=length(frac(xy*1.7)-.5);
+  float bubble=(1-smoothstep(.006,.016,abs(r-.11*sqrt(t))))*(1-smoothstep(.78,.98,t));
+  float pop=(1-smoothstep(.006,.022,abs(r-.11-.36*t)))*(1-t);
+  col+=float3(.16,.144,.103)*(bubble+pop)*step(.81,seed)*(1-smoothstep(4,14,d))*(1-cover);
+ }
  col+=foam*.22+length(ripple)*.48+_Flash*.39;
- col=lerp(col,float3(.23,.29,.36),smoothstep(20,83,d));
+ col=lerp(col,float3(.23,.29,.36),smoothstep(9,53,d));
  float edge=min(.5-abs(i.uv.x-.5),.5-abs(i.uv.y-.5));
- return float4(col*_DayTint.rgb,(.64+.35*fres)*smoothstep(0,.045,edge));
+ return float4(col*_DayTint.rgb,lerp(.64+.35*fres,.98,cover)*smoothstep(0,.045,edge));
 }
 ENDCG
 }

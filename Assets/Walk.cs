@@ -43,6 +43,7 @@ public partial class Walk:MonoBehaviour {
    if(names[j]!=null)m.mainTexture=Tex(names[j]);
   }
   Shader.SetGlobalTexture("_Splatter",Tex("Mud"));
+  Shader.SetGlobalTexture("_Peat",Tex("Peat"));Shader.SetGlobalTexture("_PeatN",Tex("PeatN"));
   MudBed.Bind();earth=new SoftEarth(mats[0]);
   mats[9].SetTexture("_A",Tex("Bark_N"));
   mats[0].SetTexture("_Sky",Tex("Sky"));
@@ -75,6 +76,7 @@ public partial class Walk:MonoBehaviour {
  bool checkMode;
  System.Collections.IEnumerator Check(){
   checkMode=true;Application.runInBackground=true;
+  if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bogtour")>=0){yield return Tour();yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-marshcheck")>=0){yield return MarshProbe();yield break;}
   foreach(string arg in System.Environment.GetCommandLineArgs())if(arg=="-leader"||arg=="-guest"){yield return CoopTest(arg=="-leader");yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-opening")>=0){yield return OpeningCheck();yield break;}
@@ -251,6 +253,7 @@ public partial class Walk:MonoBehaviour {
   if(state)Save();
  }
  void Begin(float at,bool preview){
+  if(hauling)DropVan();vanPull=vanSpeed=0;mireTip=null;
   marshId=-1;marshHint=null;visits=0;hold=sprintStart=sprintResult=0;prevRoad=at;options=false;ClearCrash();Mount(false);trial=preview;started=true;arrived=false;Place(at);Pause(false);
  }
  // One short swept contact per tyre every 0.1 s, including the current frame.
@@ -298,7 +301,7 @@ public partial class Walk:MonoBehaviour {
   float dt=Min(Time.deltaTime,.08f);departure=Max(0,departure-dt);Landmarks(dt);Stops(dt);Highway(dt);DayTick(dt);
   if(Input.GetKeyDown(KeyCode.H))showInfo=!showInfo;
   if(!checkMode&&Input.GetKeyDown(KeyCode.F))auto=!auto;
-  MarshTick(dt);
+  MarshTick(dt);BackwaterTick(dt);
   if(crash)TrackBike();
   if(crash&&!walkingBack){Shader.SetGlobalFloat("_BeamPower",0);CrashView(dt);Wind(dt);return;}
   if(!checkMode&&Input.GetKeyDown(KeyCode.B)){if(walkingBack)Recover();else Mount(!riding);}
@@ -362,6 +365,7 @@ public partial class Walk:MonoBehaviour {
   if(fpsOn)Text($"{1/Max(.001f,avgFrame):0} FPS    {activeScale}%",w-190,24,18,cream);
   if(options){DisplayPanel(h);return;}
   if(!paused){
+   if(mireTip!=null)Text(mireTip,24,171,17,cream);
    if(marshHint!=null)Text(marshHint,24,171,18,cream);
    if(link!=null)Text(Status(),24,76,17,cream);
    if(stopHint!="")Text(stopHint,24,106,20,Color.white);

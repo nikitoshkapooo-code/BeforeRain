@@ -17,6 +17,7 @@ public partial class Walk {
   if(cord)cord.enabled=false;
  }
  void TowTick(float dt){
+  if(hauling)return;
   bool together=Online&&peerMode==1&&riding&&Time.realtimeSinceStartup-lastPacket<.6f;
   if(!together){
    if(towRole!=0)SetTow(0,towStamp+1);
@@ -74,12 +75,12 @@ public partial class Walk {
   for(int i=0;i<Links;i++)length+=Vector3.Distance(rope[i],rope[i+1]);
   var da=Flat((rope[2]-a).normalized);var db=Flat((rope[Links-2]-b).normalized);
   var pull=lead?da:db;
-  float rate=-Vector2.Dot(momentum,pull)-Vector2.Dot(peerVel,lead?db:da);
+  float rate=-Vector2.Dot(momentum,pull)-Vector2.Dot(hauling?Vector2.up*vanSpeed:peerVel,lead?db:da);
   float stretch=length-ropeLength;
   float force=stretch>.01f?Clamp(stretch*3200+rate*360,0,3200):0;
   tension=Lerp(tension,force,1-Exp(-dt*18));
   overload=stretch>1.45f?overload+dt:0;
-  if(overload>.23f){SetTow(0,towStamp+1);return;}
+  if(overload>.23f){hauling=false;SetTow(0,towStamp+1);return;}
   if(tension>1){
    var delta=pull*(tension*dt/154);
    scm?.Contact(Vector2.zero,delta);momentum+=delta;

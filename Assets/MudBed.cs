@@ -27,6 +27,12 @@ public static class MudBed {
   if(p.y>11975&&RouteSurface.Yard(x,p.y)<14)return .28f;
   if(Abs(p.y-1104)<11)return Abs(x-24)<2.65f?.08f:Abs(x)<3?.58f:.98f;
   if(Abs(TrailLayout.Branch(p.y))>2&&Abs(x-TrailLayout.Branch(p.y))<2.7f)return .3f;
+  int basin=Backwater.Zone(p.y);
+  if(basin>=0){
+   float d=p.y-Backwater.Z(basin),side=p.x-Verge.Bend(Backwater.Z(basin));
+   if(basin==2&&Backwater.Deck(side,d)>.6f)return .12f;
+   if(Abs(side)<31)return Lerp(.37f,.99f,InverseLerp(.035f,.43f,TrailLayout.Depth(x,p.y)));
+  }
   int road=RouteSurface.Kind(x,p.y);
   if(road==RouteSurface.Asphalt)return .015f;
   if(road==RouteSurface.Gravel)return .28f+.08f*storm;

@@ -12,7 +12,7 @@ public partial class Walk {
    mud=Soft(p-Axis(heading)*.59f,storm);
    if(!scm.Run(earth,p,heading*Deg2Rad,gas,turn,mud,brake,pullUp,frontHeld,riderFlags,h))return;
    p=new Vector2(a[0],a[1]);momentum=new Vector2(a[3],a[4]);
-   CarContact(ref p);
+   CarContact(ref p);VanContact(ref p);
    float stop=RailLimit(z,p.y,p.x)-p.y;
    if(stop!=0){
     if(Abs(momentum.y)>6||Abs(p.y-256)<2)hit=true;

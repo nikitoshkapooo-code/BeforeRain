@@ -13,3 +13,17 @@ https://mint.gg/free-3d-models/small-wooden-house
 https://mint.gg/free-3d-models/historic-timber-log-cabin
 https://mint.gg/free-3d-models/wooden-fence
 https://mint.gg/free-3d-models/old-village-house
+
+0.2.4 / Backwaters
+Poly Haven (CC0, https://polyhaven.com/license). Meshes converted to binary geometry, original texture coordinates retained. Diffuse / normal maps used for wet soil, weathered timber, rust, foliage and roofs.
+https://polyhaven.com/a/dead_tree_trunk
+https://polyhaven.com/a/dead_tree_trunk_02
+https://polyhaven.com/a/tree_stump_01
+https://polyhaven.com/a/modular_wooden_pier
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/a/moss_wood
+https://polyhaven.com/a/wood_planks_dirt
+https://polyhaven.com/a/muddy_tracks
+https://polyhaven.com/a/green_metal_rust
+https://polyhaven.com/a/rusty_corrugated_iron
+MarshVan: original mesh inspired by the UAZ-452. No third-party game model.

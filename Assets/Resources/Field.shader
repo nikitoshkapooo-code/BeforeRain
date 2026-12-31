@@ -20,6 +20,7 @@ Shader "Rain/Field" {
 #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"
+ sampler2D _Peat,_PeatN;
  sampler2D _Ballast,_Chips,_Chips_N;
  sampler2D _MainTex,_Soil,_Floor,_A,_B,_C;
  sampler2D _TrackMap;float4 _TrackCenter;
@@ -221,6 +222,15 @@ Shader "Rain/Field" {
   col=lerp(col,mud*float3(.53,.48,.31)*(.65+.54*grit)*(1-.36*groove),smoothstep(7170,7230,z+broken*4)*(1-smoothstep(3,8,t)));
   slick=0;
  }
+ if(z>7200 && z<11950){
+  float2 peatUV=i.w.xz*.19;
+  float3 peat=tex2D(_Peat,peatUV).rgb;
+  float2 micro=tex2D(_PeatN,peatUV).xy*2-1;
+  float basin=1-smoothstep(42,65,abs(frac((z-7760)/1600+.5)-.5)*1600);
+  float muck=max(basin*(1-smoothstep(26,42,t)),1-smoothstep(2,7,t));
+  col=lerp(col,peat*float3(.28,.256,.214)*(.84+.38*micro.x)*(1-.57*groove),muck*.88);
+  col+=muck*pow(saturate(dot(normalize(view+float3(-.46,.65,.38)),normalize(float3(micro.x*.44,1,micro.y*.44)))),17)*.13;
+ }
  float yard=length(float2(i.uv.x,z-12000));
  if(yard<18)col=lerp(col,tex2D(_Ballast,uv*.27).rgb*(.84+.25*grit),1-smoothstep(11,16,yard+n));
  float forkDist=min(abs(z-1104),min(abs(z-3860),abs(z-5900)));
@@ -328,6 +338,11 @@ Shader "Rain/Field" {
  }
  col*=max(.2,_MapLight);
  float fog=1-exp(-pow(d*max(.2,_MapFog)*lerp(.0095,.021,_Storm),1.6));
+ if(i.w.z>7200&&i.w.z<11950){
+  float wisps=sin(i.w.x*.23+_Time.y*.29)+sin(i.w.z*.36+i.w.x*.14-_Time.y*.19);
+  float mist=(1-smoothstep(-.4,1.9,i.w.y-_WorldSpaceCameraPos.y+1.6+wisps*.34))*smoothstep(3,29,d)*.38;
+  col=lerp(col,float3(.36,.43,.45)*_DayTint.rgb,mist);
+ }
  return float4(lerp(col,lerp(float3(.35,.37,.52),float3(.23,.29,.36),_Storm)*_DayTint.rgb+_Flash*.56,fog),1);
  }
  ENDCG

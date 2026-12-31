@@ -2,8 +2,8 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 public static class RouteSurface {
  public const int Asphalt=8,Gravel=16,Swamp=32;
- public static readonly string[] Names={"Магистраль","Грязь","Гравий","Болото","Переезд","Брод","Трамплины","Дальний объезд"};
- public static readonly float[] Starts={0,1460,3640,7240,226,977,3764,5776};
+ public static readonly string[] Names={"Магистраль","Грязь","Гравий","Болото","Переезд","Брод","Трамплины","Дальний объезд","Затопленный кордон","Лесосплав","Размытый мост"};
+ public static readonly float[] Starts={0,1460,3640,7240,226,977,3764,5776,7728,9328,10928};
  public static float Main(float z){float d=Max(0,z-700);return -.0038f*d*d;}
  public static float Scale(float z){float d=Max(0,z-700)*.0076f;return Sqrt(1+d*d);}
  public static float Lane(float x,float z)=>Main(z)+Scale(z)*x;
@@ -21,8 +21,9 @@ public static class RouteSurface {
   return false;
  }
  public static bool Clear(float u,float z)=>(Abs(u)<8&&Marsh.Course(z)>=0)||Forecourt(u,z)||TrailLayout.Clear(u,z)||(z<1000&&Across(u,z)<8.7f)||(z>725&&z<807&&Abs(u)<4.4f)||(z>11970&&Yard(u,z)<16)||Abs(u)<(z<800?0:z>=3600&&z<7200?3.9f:z>=7200?2.3f:0);
- public static float Level(float z)=>Verge.Base(0,Floor(z/32)*32+16)+.035f;
+ public static float Level(float z)=>Backwater.Zone(z)>=0?Backwater.Level(Backwater.Zone(z)):Verge.Base(0,Floor(z/32)*32+16)+.035f;
  public static float Shape(float u,float z,float h){
+  int basin=Backwater.Zone(z);if(basin>=0)return Backwater.Ground(u,z,h,basin);
   if(Abs(z-391)<18||Abs(z-626)<9||Abs(z-2340)<10){
    bool fuel=z<500,tower=z>1000;
    float center=fuel?391:tower?2340:626;
@@ -64,6 +65,9 @@ public partial class Walk {
  int routeStart;
  void StartSection(int index){
   Begin(RouteSurface.Starts[index],true);offset=index==0?1.85f:.8f;
+  if(index>=8){
+   int c=index-8;offset=Verge.Bend(Backwater.Z(c))-Verge.Bend(z)+(c==0?-5:c==1?-8:0);yaw=0;
+  }
   Mount(true);View();
  }
  void TyreSmoke(float dt,bool asphalt){
