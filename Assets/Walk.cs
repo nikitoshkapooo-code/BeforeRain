@@ -369,6 +369,10 @@ public partial class Walk:MonoBehaviour {
    if(riding)Text(RouteSurface.Names[RouteSurface.Stage(z)],w-240,h-90,17,cream);
    if(riding)Text($"{velocity*3.6f:0} км/ч    {(slip>6?"БУКС":"")} ",w-240,h-60,21,cream);
    if(showInfo&&riding)Text(scm.Ready?$"SCM    Заднее колесо   {scm.burial*100:0.0} см    Нагрузка   {scm.load:0} Н    Тяга   {scm.pull:0} Н":"Упрощённая модель грунта",34,h-94,17,cream);
+   if(Online&&riding&&peerMode==1){
+    if(towRole!=0)Text($"Y   Отцепить трос   ·   {tension:0} Н",34,h-154,18,cream);
+    else if(Vector3.Distance(pit.root.position,targetPos)<6.5f)Text("Y   Буксировать напарника · остановитесь рядом",34,h-154,18,cream);
+   }
    if(showInfo&&riding&&scm.Ready)Text($"Вилка {scm.state[12]*100:+0.0;-0.0;0} см    Задняя {scm.state[13]*100:+0.0;-0.0;0} см    Снос {Abs(slide):0.0} м/с",34,h-122,17,cream);
    if(showInfo)Text($"{z/1000:0.00}  /  {finish/1000:0.#} км     {(auto?"АВТОХОД":"")}    {(trial?"ПРОБНАЯ ПРОГУЛКА":"")}",34,h-58,19,Color.white);
    return;

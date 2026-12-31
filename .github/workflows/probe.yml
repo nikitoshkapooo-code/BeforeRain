@@ -14,6 +14,12 @@ jobs:
   probe:
     runs-on: windows-2022
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Assets/Resources/InstallWin.txt
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Fetch and verify Windows player
         env:
           GH_TOKEN: ${{ github.token }}
@@ -23,6 +29,25 @@ jobs:
           gh release download "$env:TAG" -R "$env:GITHUB_REPOSITORY" -p BeforeRain-Windows.zip
           if ((Get-FileHash BeforeRain-Windows.zip).Hash -ne $env:HASH) { throw 'Checksum mismatch' }
           Expand-Archive BeforeRain-Windows.zip game
+      - name: Test post-exit replacement
+        env:
+          HASH: ${{ inputs.sha256 }}
+        run: |
+          $env:RAIN_ROOT="$pwd/game"
+          $env:RAIN_STATE="$pwd/state"
+          $env:RAIN_LOG="$pwd/install.log"
+          $env:RAIN_ZIP="$pwd/BeforeRain-Windows.zip"
+          $env:RAIN_HASH=$env:HASH
+          $code=[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes((Get-Content Assets/Resources/InstallWin.txt -Raw)))
+          Set-Content game/BeforeRain.exe 'old'
+          Set-Content game/keep.txt 'unrelated'
+          $sim=Start-Process powershell.exe -ArgumentList '-NoProfile -Command Start-Sleep 5' -PassThru
+          $env:RAIN_PID=$sim.Id
+          $up=Start-Process powershell.exe -ArgumentList "-NoProfile -NonInteractive -EncodedCommand $code" -PassThru
+          Start-Sleep 2
+          if ($up.HasExited -or (Get-Content game/BeforeRain.exe -Raw).Trim() -ne 'old'){throw 'Did not wait'}
+          if (!$up.WaitForExit(90000) -or $up.ExitCode -ne 0){Get-Content install.log;throw 'Install failed'}
+          if (!(Test-Path game/keep.txt) -or (Get-Content state) -ne 'installed'){throw 'Bad layout'}
       - name: Exercise Chrono through Unity
         run: |
           $log = "$pwd/probe.log"

@@ -1,0 +1,39 @@
+$ErrorActionPreference='Stop'
+$root=$env:RAIN_ROOT
+$state=$env:RAIN_STATE
+$stage=Join-Path $root ('.update-'+[Guid]::NewGuid())
+$new=Join-Path $stage 'new'
+$old=Join-Path $stage 'backup'
+$saved=@()
+$added=@()
+try {
+ $game=Get-Process -Id $env:RAIN_PID -ErrorAction SilentlyContinue
+ if($game){$game.WaitForExit()}
+ Start-Sleep -Milliseconds 800
+ if((Get-FileHash -LiteralPath $env:RAIN_ZIP -Algorithm SHA256).Hash -ne $env:RAIN_HASH){throw 'Invalid digest'}
+ Add-Type -AssemblyName System.IO.Compression.FileSystem
+ [IO.Directory]::CreateDirectory($old) | Out-Null
+ [IO.Compression.ZipFile]::ExtractToDirectory($env:RAIN_ZIP,$new)
+ foreach($name in 'BeforeRain.exe','BeforeRain_Data','UnityPlayer.dll','MonoBleedingEdge'){
+  if(!(Test-Path -LiteralPath (Join-Path $new $name))){throw "Missing $name"}
+ }
+ $items=Get-ChildItem -LiteralPath $new | Where-Object { $_.Name -match '^(BeforeRain\.exe|BeforeRain_Data|MonoBleedingEdge|D3D12|UnityCrashHandler64\.exe|UnityPlayer\.dll|(?:msvcp|vcruntime|concrt|dstorage)\w*\.dll|Multiplayer\.txt|RoadCredits\.txt|AudioCredits\.md)$' }
+ foreach($item in $items){
+  $dest=Join-Path $root $item.Name
+  if(Test-Path -LiteralPath $dest){
+   Move-Item -LiteralPath $dest -Destination $old
+   $saved+=$item.Name
+  }
+  Move-Item -LiteralPath $item.FullName -Destination $dest
+  $added+=$item.Name
+ }
+ Set-Content -LiteralPath $state -Value installed -Encoding ascii
+} catch {
+ $_ | Out-File -LiteralPath $env:RAIN_LOG
+ foreach($name in $added){Move-Item -LiteralPath (Join-Path $root $name) -Destination $new}
+ foreach($name in $saved){Move-Item -LiteralPath (Join-Path $old $name) -Destination $root}
+ Set-Content -LiteralPath $state -Value failed -Encoding ascii
+ exit 1
+}
+Remove-Item -LiteralPath $stage -Recurse -Force
+Remove-Item -LiteralPath $env:RAIN_ZIP -Force

@@ -31,7 +31,7 @@ Shader "Rain/Field" {
  float _Mirroring;
  float3 _BikeCenter,_LampOrigin,_LampDir,_TailPoint;
  float4 _StemPath[48],_StemForce[48];float _StemTime;
- float _BeamPower,_Braking;
+ float _BeamPower,_Braking,_PeerPower;float3 _PeerOrigin,_PeerDir;
  float shade(float3 q,float bias){
   float2 uv=q.xy/52+.5;
   float edge=saturate((.495-max(abs(uv.x-.5),abs(uv.y-.5)))*9);
@@ -296,6 +296,20 @@ Shader "Rain/Field" {
   col+=lamp*slick*pow(saturate(dot(nL,h)),72)*cone;
   float3 dtail=i.w-_TailPoint;
   col+=float3(.39,.019,.005)*(.23+.77*_Braking)*exp(-dot(dtail,dtail)*1.6);
+ }
+ if(_PeerPower>0 && d<40){
+  float3 toHit=i.w-_PeerOrigin;
+  float forwardDist=dot(toHit,_PeerDir);
+  float3 crossRay=toHit-forwardDist*_PeerDir;
+  float spread=max(.15,.16+forwardDist*.34);
+  float radial=(dot(crossRay,crossRay)+crossRay.y*crossRay.y*2.7)/(spread*spread);
+  float cone=exp(-radial*1.17)*smoothstep(0,.55,forwardDist)*(1-smoothstep(10,32,forwardDist));
+  float3 lamp=float3(1,.808,.53)*_PeerPower;
+  col+=lamp*cone*(lerp(.16,.045,_Night)+1.23*albedoLit);
+  float3 eyeDir=normalize(_WorldSpaceCameraPos-i.w);
+  float3 h=normalize(eyeDir-normalize(toHit));
+  float3 nL=normalize(float3(distort.x*.14,1,distort.y*.14));
+  col+=lamp*slick*pow(saturate(dot(nL,h)),72)*cone;
  }
  if(_BeamPower>0 && _Mirroring<.5 && dot(viewRay,_LampDir)>.32){
   float3 origin=_WorldSpaceCameraPos-_LampOrigin;

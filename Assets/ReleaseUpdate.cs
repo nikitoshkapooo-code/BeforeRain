@@ -9,8 +9,38 @@ public partial class Walk {
  const string Repo="nikitoshkapooo-code/BeforeRain";
  [System.Serializable] class ReleaseInfo {public string tag_name;public PackageInfo[] assets;}
  [System.Serializable] class PackageInfo {public string name,digest;public long size;}
- string updateStatus,updateFolder;
+ string updateStatus,updateFolder,updateState;
+ System.Diagnostics.Process installer;
+ void ScheduleInstall(string zip,string hash,string dir){
+  bool win=Application.platform==RuntimePlatform.WindowsPlayer;
+  if(!win&&Application.platform!=RuntimePlatform.OSXPlayer)return;
+  string root=Directory.GetParent(Application.dataPath).FullName;
+  if(!win)root=Directory.GetParent(root).FullName;
+  string script=Resources.Load<TextAsset>(win?"InstallWin":"InstallMac").text;
+  var info=new System.Diagnostics.ProcessStartInfo{
+   WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,
+   FileName=win?Path.Combine(System.Environment.SystemDirectory,@"WindowsPowerShell\v1.0\powershell.exe"):"/bin/bash",
+   Arguments=win?"-NoProfile -NonInteractive -EncodedCommand "+System.Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(script)):
+    "-s",RedirectStandardInput=!win
+  };
+  updateState=Path.Combine(dir,"install.state");
+  var env=info.EnvironmentVariables;
+  env["RAIN_ROOT"]=root;
+  env["RAIN_PID"]=System.Diagnostics.Process.GetCurrentProcess().Id.ToString();
+  env["RAIN_ZIP"]=zip;
+  env["RAIN_HASH"]=hash.Substring(7);
+  env["RAIN_STATE"]=updateState;
+  env["RAIN_LOG"]=Path.Combine(dir,"install.log");
+  File.WriteAllText(updateState,"waiting");
+  installer=System.Diagnostics.Process.Start(info);
+  if(!win){installer.StandardInput.WriteLine(script);installer.StandardInput.Close();}
+ }
  void ReleasePanel(){
+  if(installer!=null&&installer.HasExited){
+   installer.Dispose();installer=null;
+   updateStatus="Установка не запустилась · Открыть папку";
+   updateFolder=Path.GetDirectoryName(updateState);
+  }
   if(string.IsNullOrEmpty(updateStatus))return;
   var box=new Rect(545,35,480,48);
   var style=new GUIStyle(GUI.skin.button){font=font,fontSize=18};
@@ -74,6 +104,15 @@ public partial class Walk {
    if(File.Exists(file))File.Delete(file);
    File.Move(tmp,file);
   }
-  updateFolder=dir;updateStatus="Версия "+latest+" скачана   ·   Открыть папку";
+  string statePath=Path.Combine(dir,"install.state");
+  bool failed=File.Exists(statePath)&&File.ReadAllText(statePath).Trim()=="failed";
+  updateFolder=dir;
+  updateStatus="Версия "+latest+" скачана · Открыть папку";
+  try{ScheduleInstall(file,p.digest,dir);}
+  catch(System.Exception e){Debug.LogWarning(e.Message);yield break;}
+  if(installer!=null){
+   updateStatus=failed?"Повтор установки при выходе · Открыть папку":"Версия "+latest+" установится при выходе";
+   if(!failed)updateFolder=null;
+  }
  }
 }

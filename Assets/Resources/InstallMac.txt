@@ -1,0 +1,26 @@
+set -eu
+exec >>"$RAIN_LOG" 2>&1
+trap 'echo failed > "$RAIN_STATE"' ERR
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+while kill -0 "$RAIN_PID" 2>/dev/null; do sleep .3; done
+sleep .5
+cd "$RAIN_ROOT/.."
+stage=$(mktemp -d .BeforeRain.XXXXXXXX)
+trap 'rm -rf "$stage"' EXIT
+hash=$(shasum -a 256 < "$RAIN_ZIP")
+test "${hash%% *}" = "$RAIN_HASH" || { echo failed > "$RAIN_STATE"; exit 1; }
+ditto -x -k "$RAIN_ZIP" "$stage"
+new="$stage/До грозы.app"
+test -x "$new/Contents/MacOS/До грозы"
+codesign --verify --deep "$new"
+test -x "$RAIN_ROOT/Contents/MacOS/До грозы"
+old="$stage.previous.app"
+mv "$RAIN_ROOT" "$old"
+if ! mv "$new" "$RAIN_ROOT"; then
+ mv "$old" "$RAIN_ROOT"
+ echo failed > "$RAIN_STATE"
+ exit 1
+fi
+echo installed > "$RAIN_STATE"
+rm -rf "$old"
+rm -f "$RAIN_ZIP"
