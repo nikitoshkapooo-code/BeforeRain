@@ -34,6 +34,8 @@ public partial class Walk {
    void Hit(Transform wheel){
     Vector3 p=wheel.position;
     if((Backwater.Zone(p.z)<0&&Abs(Repeat(p.z,32)-16)>13)||p.y-.27f>(z<7150?TrailLayout.Water:RouteSurface.Level(p.z)))return;
+    float level=z<7150?TrailLayout.Water:RouteSurface.Level(p.z);
+    WaterFan(new Vector3(p.x,level,p.z),pit.root,velocity+slip,22,false);
     rings[ring++%rings.Length]=new Vector4(p.x,p.z,Time.time,Clamp01(.3f+(velocity+slip)*.08f));
    }
    Hit(pit.front);Hit(pit.rear);

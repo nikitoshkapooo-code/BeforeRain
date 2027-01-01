@@ -32,7 +32,7 @@ public partial class Walk {
  void OtherLights(){
   if(!peerHead){
    peerHead=Lamp(companion.fork,"Фара напарника",new Vector3(0,-.041f,.131f),new Vector3(.162f,.088f,.061f),new Color(1,.93f,.73f));
-   peerTail=Lamp(companion.body,"Стоп напарника",new Vector3(0,.788f,-.825f),new Vector3(.118f,.038f,.065f),Color.red);
+   peerTail=Lamp(companion.body,"Стоп напарника",new Vector3(0,.811f,-.759f),new Vector3(.118f,.038f,.065f),Color.red);
   }
   bool on=peerMode==1&&(peerSignals&1)!=0,stop=(peerSignals&2)!=0;
   peerHead.gameObject.SetActive(on);peerTail.gameObject.SetActive(peerMode==1);

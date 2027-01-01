@@ -8,6 +8,7 @@ float4 _DayTint;
 #pragma vertex vert
 #pragma fragment frag
 #include "UnityCG.cginc"
+#include "RainLight.cginc"
  float3 _RescuePoint;float _RescueLit;
 sampler2D _Mat,_PoolView,_CloudMap;
 float4x4 _MirrorVP;
@@ -44,24 +45,29 @@ float4 frag(io i):SV_Target{
    foam+=force*saturate(1-abs(q)*29);
   }
  }
+ float2 wind=float2(.87,.48);
+ float chop=sin(dot(xy,wind)*13+_Time.y*2.7+sin(xy.y*3))+.43*sin(dot(xy,float2(19,12))-_Time.y*3.42);
+ ripple+=wind*chop*(.003+.011*_Storm)*(1-smoothstep(4,19,d));
  ripple*=1-smoothstep(6,23,d);
  float3 n=normalize(float3(ripple.x,1,ripple.y));
  float4 proj=mul(_MirrorVP,float4(i.w,1));
  float2 uv=proj.xy/max(.001,proj.w)*.5+.5+ripple*.095;
  float mixEdge=saturate(14*min(min(uv.x,1-uv.x),min(uv.y,1-uv.y)));
  float3 ray=reflect(-v,n);
- float3 sky=tex2D(_CloudMap,float2(.58+atan2(ray.x,ray.z)*.159,.593+asin(clamp(ray.y,-1,1))*.259)).rgb;
- float3 refl=lerp(sky*float3(.46,.51,.59),tex2D(_PoolView,saturate(uv)).rgb,mixEdge*.68);
+ float3 sky=rainPalette(tex2D(_CloudMap,float2(.58+atan2(ray.x,ray.z)*.159,.593+asin(clamp(ray.y,-1,1))*.259))).rgb;
+ float3 refl=lerp(sky*float3(.46,.51,.59),rainPalette(tex2D(_PoolView,saturate(uv))).rgb,mixEdge*.68);
  float fres=pow(1-saturate(dot(v,n)),4);
  float3 col=lerp(float3(.105,.119,.087),refl,.3+.67*fres);
+ float sunGlitter=pow(saturate(dot(normalize(v+sunRay()),n)),320);
+ col+=float3(1,.79,.51)*sunGlitter*_Solar.w*(1-.4*cloudCover(xy));
  float3 L=normalize(_LampOrigin-i.w);
  float cone=smoothstep(.909,.995,dot(-L,_LampDir))*_BeamPower*(1-smoothstep(6,17,d));
  col+=float3(1,.86,.61)*cone*(.063+.37*pow(saturate(dot(normalize(v+L),n)),55));
  float cover=0;
  if(i.w.z>7200){
   float2 adv=xy+float2(_Time.y*.009,.046*sin(_Time.y*.49+xy.x))+ripple*.64;
-  float3 leaf=tex2D(_Mat,adv*.53).rgb;
-  float island=.38+tex2D(_Mat,adv*.043).g*.43+.16*sin(adv.x*.49+sin(adv.y*.93))+.141*cos(adv.y*.58+adv.x*.63)+.079*sin(adv.y*2.8+adv.x*.64);
+  float3 leaf=rainPalette(tex2D(_Mat,adv*.53)).rgb;
+  float island=.38+rainPalette(tex2D(_Mat,adv*.043)).g*.43+.16*sin(adv.x*.49+sin(adv.y*.93))+.141*cos(adv.y*.58+adv.x*.63)+.079*sin(adv.y*2.8+adv.x*.64);
   cover=smoothstep(.625,.745,island+(leaf.g-.29)*.51-foam*2);
   col=lerp(col*float3(.78,.78,.64),float3(.149,.177,.081)*(.39+1.43*leaf.g)*(.75+.46*sin(adv.x*.28+adv.y*.19)*cos(adv.x*.41)),cover);
   float2 cell=floor(xy*1.7);
@@ -80,7 +86,7 @@ float4 frag(io i):SV_Target{
  col+=foam*.22+length(ripple)*.48+_Flash*.39;
  col=lerp(col,float3(.23,.29,.36),smoothstep(9,53,d));
  float edge=min(.5-abs(i.uv.x-.5),.5-abs(i.uv.y-.5));
- return float4(col*_DayTint.rgb,lerp(.64+.35*fres,.98,cover)*smoothstep(0,.045,edge));
+ return rainOutput(float4(col*_DayTint.rgb,lerp(.64+.35*fres,.98,cover)*smoothstep(0,.045,edge)));
 }
 ENDCG
 }

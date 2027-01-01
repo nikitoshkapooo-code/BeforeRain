@@ -46,33 +46,33 @@ partial class PitModel {
   fork=Node("Вилка",P(0,.871f,.269f),body);
   front=Node("Переднее",P(0,.281f,.59f)-fork.localPosition,fork);
   rear=Node("Заднее",P(0,.2754f,-.601f),body);
-  var plastic=new Material(paint);plastic.mainTexture=Map("Plastics",2048,2048);
+
   var parents=new[]{body,front,rear,fork};
-  var r=new System.IO.BinaryReader(new System.IO.MemoryStream(Resources.Load<TextAsset>("Cross").bytes));
+  var r=new System.IO.BinaryReader(new System.IO.MemoryStream(Resources.Load<TextAsset>("CRF").bytes));
   Vector3 V()=>P(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
   while(r.BaseStream.Position<r.BaseStream.Length){
    Transform parent=parents[r.ReadInt32()];int id=r.ReadInt32(),n=r.ReadInt32(),len=r.ReadInt32();
    var pos=new Vector3[n];var normals=new Vector3[n];var uv=new Vector2[n];var colors=new Color[n];var indices=new int[len];
-   Color tint=id==0?Color.white:id==2?new Color(.92f,.65f,.25f):Color.white*(id==1?.76f:.58f);
+   Color tint=new Color32((byte)(id>>16),(byte)(id>>8),(byte)id,255);
    for(int i=0;i<n;i++){pos[i]=V()-parent.position;normals[i]=V();uv[i]=new Vector2(r.ReadSingle(),r.ReadSingle());colors[i]=tint;}
    for(int i=0;i<len;i++)indices[i]=r.ReadInt32();
    var mesh=new Mesh{vertices=pos,normals=normals,uv=uv,colors=colors,triangles=indices};
-   var obj=Node("Tevy",Vector3.zero,parent).gameObject;
-   obj.AddComponent<MeshFilter>().sharedMesh=mesh;obj.AddComponent<MeshRenderer>().sharedMaterial=id==0?plastic:paint;
+   var obj=Node("CRF",Vector3.zero,parent).gameObject;
+   obj.AddComponent<MeshFilter>().sharedMesh=mesh;obj.AddComponent<MeshRenderer>().sharedMaterial=paint;
   }
  }
  public PitModel(string actor=null){
   if(actor==null)Bike();else body=Node(actor,Vector3.zero,root);
   for(int j=0;j<10;j++)parts.Add(Node("Rider "+j,Vector3.zero,body));
-  LoadTrailRider(actor);
+  LoadTrailRider(actor);if(actor==null){TrailHelmet();ForkDetails();}
  }
 }
 partial class PitModel {
  SkinnedMeshRenderer suit,gloves;
  void LoadTrailRider(string actor){
   var mat=new Material(paint);mat.SetFloat("_Skin",1);if(actor!=null){mat.shader=Resources.Load<Shader>("RoomLight");mat.SetFloat("_Actor",1);}
-  mat.mainTexture=Resources.Load<Texture2D>(actor=="Mother"?"Mother":"TrailJacket");
-  using var reader=new System.IO.BinaryReader(new System.IO.MemoryStream(Resources.Load<TextAsset>(actor=="Mother"?"Mother":"TrailRider").bytes));
+  mat.mainTexture=Resources.Load<Texture2D>(actor==null?"RaceCloth":actor=="Mother"?"Mother":"TrailJacket");
+  using var reader=new System.IO.BinaryReader(new System.IO.MemoryStream(Resources.Load<TextAsset>(actor==null?"RaceSuit":actor=="Mother"?"Mother":"TrailRider").bytes));
   int n=reader.ReadInt32();
   var pos=new Vector3[n];var uv=new Vector2[n];var weights=new BoneWeight[n];
   float F()=>reader.ReadSingle();
@@ -92,10 +92,10 @@ partial class PitModel {
  }
  public void ShowGloves(bool value)=>gloves.enabled=value;
  public bool SuitShown=>suit.enabled;
- public void SuitVisible(bool show){suit.enabled=show;}
+ public void SuitVisible(bool show){suit.enabled=show;if(shell)shell.gameObject.SetActive(show);}
  public void RagdollSkin(Rigidbody[] loose){
   Transform[] rig=loose==null?parts.ToArray():System.Array.ConvertAll(loose,b=>b.transform);
   foreach(var skin in new[]{suit,gloves}){skin.bones=rig;skin.rootBone=rig[8];skin.enabled=true;}
  }
- public void HideSkin(){suit.enabled=gloves.enabled=false;}
+ public void HideSkin(){if(shell)shell.gameObject.SetActive(false);suit.enabled=gloves.enabled=false;}
 }

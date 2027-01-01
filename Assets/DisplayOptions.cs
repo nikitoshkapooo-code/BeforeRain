@@ -44,7 +44,8 @@ public partial class Walk {
     pipeline.renderScale=activeScale*.01f;
   var cam=eye.GetUniversalAdditionalCameraData();
   cam.renderPostProcessing=detail>0;
-  cam.antialiasing=detail==0?AntialiasingMode.None:AntialiasingMode.FastApproximateAntialiasing;
+  SetAtmosphere(cam);
+  cam.antialiasing=detail==3?AntialiasingMode.SubpixelMorphologicalAntiAliasing:detail==0?AntialiasingMode.None:AntialiasingMode.FastApproximateAntialiasing;
   Shader.SetGlobalFloat("_RainDetail",detail);
   weather.Configure(detail);
   prev=new Vector2Int(-999,-999);
@@ -69,10 +70,10 @@ public partial class Walk {
   GUI.Label(new Rect(48,top,400,58),"Графика",heading);
   GUI.Label(new Rect(48,top+80,400,32),"Качество окружения",label);
   for(int i=0;i<4;i++)if(Pick(tiers[i],48+105*i,118,101,i==detail)){
-   detail=i;scalePct=new[]{70,85,100,110}[i];ApplyDisplay();
+   detail=i;if(i==3)adaptive=false;scalePct=new[]{70,85,100,100}[i];ApplyDisplay();
   }
   GUI.Label(new Rect(48,top+172,440,40),$"Тени {weather.Size}  /  Отражения {MirrorWidth}  /  Трава ±{GrassRange*10} м",small);
-  GUI.Label(new Rect(48,top+232,400,34),$"Разрешение рендера     {scalePct} %",label);
+  GUI.Label(new Rect(48,top+232,400,34),$"Разрешение рендера     {activeScale} % / {scalePct} %",label);
   int value=5*Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(50,top+265,412,24),scalePct,60,125)/5);
   if(value!=scalePct){scalePct=value;ApplyDisplay();}
   if(Pick(adaptive?"Автомасштаб   ·   вкл":"Автомасштаб   ·   выкл",48,288,416,adaptive)){adaptive=!adaptive;ApplyDisplay();}
@@ -86,6 +87,6 @@ public partial class Walk {
   PlayerPrefs.SetInt("visual.level",detail);PlayerPrefs.SetInt("visual.scale",scalePct);
   PlayerPrefs.SetInt("visual.fps",fpsOn?1:0);PlayerPrefs.Save();options=false;
  }
- int GrassRange=>detail==0?1:detail==3?3:2;
- int MirrorWidth=>new[]{256,384,640,960}[detail];
+ int GrassRange=>detail==0?1:detail==3?4:2;
+ int MirrorWidth=>new[]{256,384,640,1440}[detail];
 }

@@ -5,6 +5,7 @@ using static UnityEngine.Mathf;
 // and cutouts in both camera passes. Depth values are in metres.
 public sealed class Weather {
  readonly Camera sun;
+ public Vector3 Direction=new Vector3(-.73f,.79f,.48f);
  RenderTexture depth;
  public int LastShadowFrame{get;private set;}=-1;
  float interval;
@@ -21,8 +22,8 @@ public sealed class Weather {
   Configure(2);
  }
  public void Configure(int level){
-  int size=new[]{1024,1536,2048,3072}[level];
-  interval=new[]{.16f,.12f,.085f,.054f}[level];
+  int size=new[]{1024,1536,2048,4096}[level];
+  interval=new[]{.16f,.12f,.079f,.033f}[level];
   if(depth&&Size==size)return;
   if(depth){sun.targetTexture=null;depth.Release();Object.Destroy(depth);}
   shadowTimer=0;
@@ -35,6 +36,7 @@ public sealed class Weather {
   gust=(.78f+.52f*Sin(elapsed*1.16f)+.23f*Sin(elapsed*2.35f)+.25f*Cos(elapsed*.53f))*(1+storm*.67f);
   Shader.SetGlobalFloat("_Breeze",gust);Shader.SetGlobalFloat("_Clock",elapsed);
   if(!force&&shadowTimer>0)return;
+  sun.transform.rotation=Quaternion.LookRotation(-Direction);
   LastShadowFrame=Time.frameCount;shadowTimer=interval;
   var tr=sun.transform;
   var p=eye.transform.position+eye.transform.forward*9-tr.forward*51;

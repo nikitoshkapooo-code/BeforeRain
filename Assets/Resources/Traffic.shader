@@ -5,6 +5,7 @@ CGPROGRAM
 #pragma vertex vert
 #pragma fragment frag
 #include "UnityCG.cginc"
+#include "RainLight.cginc"
 float4x4 _ShadeView;
 float _DepthOnly,_MapFog,_Flash,_Storm;
 float4 _DayTint;sampler2D _MainTex;float3 _LampOrigin,_LampDir;float _BeamPower;
@@ -13,7 +14,7 @@ io vert(appdata_full v){io o;o.p=UnityObjectToClipPos(v.vertex);o.w=mul(unity_Ob
 float4 frag(io i):SV_Target{
  if(_DepthOnly>.5)return float4(mul(_ShadeView,float4(i.w,1)).z/105,0,0,1);
  float3 n=normalize(i.n),v=normalize(_WorldSpaceCameraPos-i.w);
- float3 base=tex2D(_MainTex,i.uv).rgb;
+ float3 base=rainPalette(tex2D(_MainTex,i.uv)).rgb;
  float fres=pow(1-saturate(abs(dot(n,v))),4);
  float3 sky=float3(.43,.5,.65)*smoothstep(-.1,.4,reflect(-v,n).y);
  float3 col=base*(.71+.28*saturate(n.y)+.08*abs(n.x))+sky*(.06+.34*fres);
@@ -26,7 +27,7 @@ float4 frag(io i):SV_Target{
  if(i.local.z>1.69 && abs(i.local.x)>.43 && i.local.y>.36 && i.local.y<.92 && n.z*n.z+n.x*n.x>.36)
   col+=float3(1,.9,.72)*smoothstep(.56,.84,base.b);
  float fog=1-exp(-distance(i.w,_WorldSpaceCameraPos)*_MapFog*.011);
- return float4(lerp(col,float3(.35,.37,.52)*_DayTint.rgb,fog)+_Flash*.4,1);
+ return rainOutput(float4(lerp(col,float3(.35,.37,.52)*_DayTint.rgb,fog)+_Flash*.4,1));
 }
 ENDCG
 }}}

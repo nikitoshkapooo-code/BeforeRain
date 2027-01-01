@@ -28,11 +28,29 @@ public partial class Walk {
    if(wipe)b.w=0;
    else if(b.w<=0&&Random.value<dt*(soil?spray*.47f:storm*.84f))
     b=new Vector4(Random.Range(-1f,1f),Random.Range(-1f,1f),Random.Range(.006f,.029f)*(soil?2.3f:1),1);
-   if(!soil)b.y-=dt*b.z*(2+6*Sin(4*Time.time+j)+velocity*.19f);
+   float stretch=1;
+   if(!soil && b.w>0){
+    float flow=.12f+.88f*SmoothStep(0,1,.5f+.5f*Sin(4*Time.time+j));
+    float speed=b.z*(3+410*b.z+.13f*Abs(velocity))*flow;
+    b.y-=dt*speed;
+    b.x+=dt*speed*.048f*Sin(31*b.y+j);
+    stretch+=Min(1.7f,speed*4);
+   }
+   if(!soil&&b.w>0 && detail>=2){
+    b.x+=dt*Abs(velocity)*b.x*.016f;
+    for(int h=j+1;h<44;h++){
+     var other=bead[h];
+     if(other.w<=0)continue;
+     float dx=(b.x-other.x)*eye.aspect,dy=b.y-other.y,r=(b.z+other.z)*.46f;
+     if(dx*dx+dy*dy>=r*r)continue;
+     b.z=Min(.043f,Sqrt(b.z*b.z+other.z*other.z));
+     b.w=Max(b.w,other.w);other.w=0;bead[h]=other;
+    }
+   }
    bead[j]=b;
    for(int k=0;k<4;k++){
-    corners[4*j+k]=new Vector3(b.x+(2*(k%2)-1)*b.z/eye.aspect,b.y+(2*(k/2)-1)*b.z,0);
-    tones[4*j+k]=new Color(soil?1:0,j*.13f,0,Clamp01(b.w*3));
+    corners[4*j+k]=new Vector3(b.x+(2*(k%2)-1)*b.z/eye.aspect,b.y+(2*(k/2)-1)*b.z*stretch,0);
+    tones[4*j+k]=new Color(soil?1:0,j*.017f,soil?Clamp01((1-b.w)*(1-storm)):0,Clamp01(b.w*3));
    }
   }
   film.vertices=corners;film.colors=tones;film.bounds=new Bounds(Vector3.zero,Vector3.one*3);

@@ -15,7 +15,7 @@ public partial class Walk {
   if(!riding||crash)return;
   if(!headUnit){
    headUnit=Lamp(pit.fork,"Фара",new Vector3(0,-.041f,.131f),new Vector3(.162f,.088f,.061f),new Color(1,.93f,.73f));
-   tailUnit=Lamp(pit.body,"Стоп",new Vector3(0,.788f,-.825f),new Vector3(.118f,.038f,.065f),new Color(1,.045f,.012f));
+   tailUnit=Lamp(pit.body,"Стоп",new Vector3(0,.811f,-.759f),new Vector3(.118f,.038f,.065f),new Color(1,.045f,.012f));
   }
   if(Input.GetKeyDown(KeyCode.L))lights=!lights;
   headUnit.gameObject.SetActive(lights);

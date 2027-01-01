@@ -5,6 +5,7 @@ Shader "Rain/MireProp" {
  #pragma vertex vert
  #pragma fragment frag
  #include "UnityCG.cginc"
+#include "RainLight.cginc"
  float3 _RescuePoint;float _RescueLit;
  sampler2D _MainTex;
  float _DepthOnly,_MapFog,_Flash,_Van,_BeamPower,_PeerPower;float4 _DayTint;float4x4 _ShadeView;
@@ -15,7 +16,7 @@ Shader "Rain/MireProp" {
  float4 frag(v i):SV_Target{
  if(_DepthOnly>.5)return float4(mul(_ShadeView,float4(i.w,1)).z/105,0,0,1);
  float3 n=normalize(i.n),view=normalize(_WorldSpaceCameraPos-i.w);
- float3 tex=tex2D(_MainTex,i.uv).rgb;
+ float3 tex=rainPalette(tex2D(_MainTex,i.uv)).rgb;
  float3 col=tex*float3(.79,.74,.72);
  float rim=pow(1-saturate(abs(dot(n,view))),4);
  if(_Van>.5){
@@ -24,7 +25,7 @@ Shader "Rain/MireProp" {
    if(i.c.b>i.c.r+.038)col+=float3(.13,.21,.23)*(.38+rim);
    col=lerp(col*float3(.47,.35,.23),col,smoothstep(.57,1.14,i.h+tex.g*.3));
  }
- float sun=saturate(dot(n,normalize(float3(-.6,.8,.36))));
+ float sun=saturate(dot(n,sunRay()));
  col*=_DayTint.rgb*(.62+.15*n.y+.5*sun)+_Flash+float3(1,.83,.62)*(.76*(_BeamPower*beam(i.w-_LampOrigin,_LampDir)+_PeerPower*beam(i.w-_PeerOrigin,_PeerDir)));
  if(_RescueLit>.5){
    float3 toBeacon=i.w-_RescuePoint;
@@ -33,7 +34,7 @@ Shader "Rain/MireProp" {
  }
  col+=rim*.052*_DayTint.rgb;
  float fog=1-exp(-distance(i.w,_WorldSpaceCameraPos.xyz)*_MapFog*.014);
- return float4(lerp(col,float3(.27,.34,.38)*_DayTint.rgb,saturate(fog)),1);}
+ return rainOutput(float4(lerp(col,float3(.27,.34,.38)*_DayTint.rgb,saturate(fog)),1));}
  ENDCG
  }}
 }

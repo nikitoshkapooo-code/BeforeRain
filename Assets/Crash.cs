@@ -22,6 +22,7 @@ public partial class Walk {
   crashTiles.Clear();crash=null;walkingBack=false;wreck=null;trafficBodies=null;
   foreach(var part in pit.parts)part.gameObject.SetActive(true);
   pit.RagdollSkin(null);
+  pit.SuitVisible(true);
  }
  // Extend collision terrain around both moving bodies, even after getting up.
  void GroundNear(Vector3 pos){
@@ -108,6 +109,7 @@ public partial class Walk {
   carried+=Vector3.ClampMagnitude(carriedSpeed-carried,2.4f)*.7f;
   var inherited=Vector3.ClampMagnitude(carried,35);
   var separation=pit.root.right*side*(.8f+Min(1.5f,Abs(slide)*.35f));
+  pit.SuitVisible(true);
   bones=new Rigidbody[10];
   for(int i=0;i<10;i++){
    var source=pit.parts[i];var piece=Instantiate(source,crash.transform,true);

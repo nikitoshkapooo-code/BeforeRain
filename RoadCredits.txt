@@ -27,3 +27,15 @@ https://polyhaven.com/a/muddy_tracks
 https://polyhaven.com/a/green_metal_rust
 https://polyhaven.com/a/rusty_corrugated_iron
 MarshVan: original mesh inspired by the UAZ-452. No third-party game model.
+Asphalt 009 — ambientCG (CC0), https://ambientcg.com/view?id=Asphalt009 — base color, OpenGL normal, roughness
+
+Sketchfab models via Objaverse (AllenAI), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Converted and rescaled. CRF simplified and split into moving assemblies with custom materials. Driver outfit retargeted to the game skeleton, original helmet replaced and accessories removed. Tree impostors rendered and building texture atlases packed.
+CRF 250F [Honda] +upgrades — JJDYT https://sketchfab.com/models/5348c95d886b41e59644b040f491c2c7
+Retro-Futuristic Racing Driver — kuorma https://sketchfab.com/models/b6b267b4fb1b46ae83661b36e147b145
+Birch tree — evolveduk https://sketchfab.com/models/aa842dffd9654d33b8b91170ce83c172
+Pine Tree — evolveduk https://sketchfab.com/models/d45218a3fab349e5b1de040f29e7b6f9
+Old russian house — Yury Misiyuk https://sketchfab.com/models/2563eceda94a4ff8b429c82ffda23fae
+Old Russian house — Yury Misiyuk https://sketchfab.com/models/be5c284793b149d1bc3e359bd8c44cdc
+Old Russian house — Yury Misiyuk https://sketchfab.com/models/fe85536dad8e4a27b711a369a29921cf
+Traditional Russian Cabin (Izba) — Mad_Lobster_Workshop https://sketchfab.com/models/63f35b42bf3f4b2cb8b15262d5d3b991

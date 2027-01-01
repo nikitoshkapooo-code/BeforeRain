@@ -37,15 +37,17 @@ public partial class Walk:MonoBehaviour {
   eye.gameObject.AddComponent<AudioListener>();
   weather=new Weather();eye.fieldOfView=64;eye.farClipPlane=270;eye.nearClipPlane=.045f;eye.clearFlags=CameraClearFlags.Skybox;
   var sky=new Material(Resources.Load<Shader>("Clouds"));sky.mainTexture=Tex("Sky");RenderSettings.skybox=sky;
-  string[] names={"grass_ground","grass_medium_01","grass_medium_02","fern_02","Parsley","tree_small_02","pine_sapling_medium","fir_tree_01",null,"Bark"};
+  string[] names={"grass_ground","grass_medium_01","grass_medium_02","fern_02","Parsley","BerezaFar","SosnaFar","SosnaFar",null,"Bark"};
   for(int j=0;j<names.Length;j++){
    var m=mats[j]=new Material(Resources.Load<Shader>("Field"));m.SetFloat("_Mode",j==9?4:j==0?0:j==8?3:j<5?1:2);
    if(names[j]!=null)m.mainTexture=Tex(names[j]);
   }
   Shader.SetGlobalTexture("_Splatter",Tex("Mud"));
+  Shader.SetGlobalTexture("_VisorSky",Tex("Sky"));
   Shader.SetGlobalTexture("_Peat",Tex("Peat"));Shader.SetGlobalTexture("_PeatN",Tex("PeatN"));
   MudBed.Bind();earth=new SoftEarth(mats[0]);
   mats[9].SetTexture("_A",Tex("Bark_N"));
+  foreach(string id in new[]{"Asphalt","Asphalt_N","AsphaltR_N"})Shader.SetGlobalTexture("_"+id,Tex(id));
   mats[0].SetTexture("_Sky",Tex("Sky"));
   foreach(string key in new[]{"Ballast","Chips","Chips_N"})mats[0].SetTexture("_"+key,Tex(key));
   mats[0].SetTexture("_Soil",Tex("Mud"));mats[0].SetTexture("_Floor",Tex("forest_ground_04"));
@@ -76,6 +78,9 @@ public partial class Walk:MonoBehaviour {
  bool checkMode;
  System.Collections.IEnumerator Check(){
   checkMode=true;Application.runInBackground=true;
+  if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-ultracheck")>=0){adaptive=false;detail=3;scalePct=100;ApplyDisplay();}
+  if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-modelcheck")>=0){yield return ModelCheck();yield break;}
+  if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-spraycheck")>=0){yield return SprayCheck();yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-freightcheck")>=0){yield return FreightCheck();yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-bogtour")>=0){yield return Tour();yield break;}
   if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-marshcheck")>=0){yield return MarshProbe();yield break;}
@@ -128,11 +133,11 @@ public partial class Walk:MonoBehaviour {
   int keep=detail,keptScale=scalePct;
   auto=false;
   for(int k=0;k<4;k++){
-   detail=k;scalePct=new[]{70,85,100,110}[k];ApplyDisplay();
+   detail=k;scalePct=new[]{70,85,100,100}[k];ApplyDisplay();
    yield return new WaitForSeconds(1);
    int f=Time.frameCount;float t=Time.realtimeSinceStartup;
    yield return new WaitForSeconds(2);
-   Debug.Log("PROFILE "+k+" FPS "+(Time.frameCount-f)/(Time.realtimeSinceStartup-t)+" screen "+Screen.width+"x"+Screen.height);
+   Debug.Log("PROFILE "+k+" FPS "+(Time.frameCount-f)/(Time.realtimeSinceStartup-t)+" scale "+activeScale+" screen "+Screen.width+"x"+Screen.height);
   }
   detail=keep;scalePct=keptScale;ApplyDisplay();auto=true;
   int fromFrame=Time.frameCount;float startTime=Time.realtimeSinceStartup;
@@ -203,17 +208,18 @@ public partial class Walk:MonoBehaviour {
    close.AddComponent<MeshRenderer>().sharedMaterial=mats[8];
   }
   }
-  n=FloorToInt(z/32);if(n==last)return;last=n;
+  n=FloorToInt(z/32);if(n==last){WoodNear(n,false);return;}last=n;
   foreach(int i in new List<int>(sections.Keys))if(Abs(n-i)>7){
-   RemoveMesh(sections[i]);sections.Remove(i);wires.Remove(i);obstacles.Remove(i);
+   RemoveMesh(sections[i]);sections.Remove(i);wires.Remove(i);obstacles.Remove(i);forests.Remove(i);
   }
   for(int j=n-7;j<=n+7;j++)if(!sections.ContainsKey(j)){
    var o=sections[j]=new GameObject("Участок "+j);o.transform.parent=transform;
-   Pool(o,j);var sector=new Verge(j,forest);obstacles[j]=sector.trunks;
+   Pool(o,j);var sector=new Verge(j,forest);obstacles[j]=sector.trunks;forests[j]=sector.grove;
    o.AddComponent<MeshFilter>().sharedMesh=sector.mesh;
    o.AddComponent<MeshRenderer>().sharedMaterials=mats;
    if((j+1)*32<forest)wires[j]=new Span(o,j,mats[8]);
   }
+  WoodNear(n,true);
  }
  public void Place(float at){
   z=at;offset=0;pitch=0;stride=bob=0;auto=false;cooldown=1;flash=0;

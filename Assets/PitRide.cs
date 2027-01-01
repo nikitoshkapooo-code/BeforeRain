@@ -94,6 +94,8 @@ public partial class Walk {
   }
   velocity=momentum.magnitude;z=p.y;offset=p.x-Verge.Bend(z);
   var root=pit.root;
+  if(lift<.04f&&velocity>.1f&&RouteSurface.Kind(offset,z)!=RouteSurface.Asphalt)
+   earth.Imprint(rearPoint,Axis(heading),slip);
   float back=earth.Height(rearPoint),front=earth.Height(p+Axis(heading)*.59f);
   float target=(front+back)*.5f;
   float tilt=Atan((back-front)/1.18f)*Rad2Deg;

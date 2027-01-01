@@ -188,7 +188,7 @@ public partial class Walk {
  readonly Material[] siding=new Material[37];
  void VillagePart(int type,Vector3 center,float angle,Vector3 size,Transform container=null){
   if(!cottages[type]){
-   string file="Dacha"+type;
+   string file=type switch{0=>"IzbaA",1=>"IzbaB",3=>"IzbaC",4=>"IzbaD",_=>"Dacha"+type};
    using var r=new System.IO.BinaryReader(new System.IO.MemoryStream(Resources.Load<TextAsset>(file).bytes));
    int n=r.ReadInt32();var ids=new int[r.ReadInt32()];
    var pos=new Vector3[n];var norm=new Vector3[n];var uv=new Vector2[n];
@@ -205,7 +205,7 @@ public partial class Walk {
   g.AddComponent<MeshFilter>().sharedMesh=cottages[type];
   g.AddComponent<MeshRenderer>().sharedMaterial=siding[type];
  }
- static readonly int[] plan={0,0,3,0,0,4,0,3,4,0,0,3,0,0};
+ static readonly int[] plan={1,0,3,4,0,1,4,3,1,0,3,1,4,0};
  public static void VillageLots(int section,List<Vector3> trunks,Walk scene){
   if(section>4)return;
   for(int j=0;j<plan.Length;j++){
@@ -218,7 +218,8 @@ public partial class Walk {
    var rot=Quaternion.Euler(0,angle,0);
    float width=8.6f+Cos(j*5)*.8f;
    if(scene!=null){
-    scene.VillagePart(plan[j],pos,angle,new Vector3(width,6.4f+Sin(j)*.45f,7.15f));
+    int model=plan[j];
+    scene.VillagePart(model,pos,angle+(model==3?90:0),new Vector3(width,(model==3?5.15f:6.25f)+Sin(j)*.38f,7.15f));
     if(j%3==2){
      var shed=pos+rot*new Vector3(6.7f,0,-1);
      shed.y=Verge.Alt(shed.x-Verge.Bend(shed.z),shed.z)-.23f;

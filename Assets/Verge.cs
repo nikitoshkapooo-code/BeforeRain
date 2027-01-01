@@ -38,6 +38,10 @@ public partial class Verge {
   float a=R(0,PI),light=R(.69f,1f);
   Color c=new Color(light*R(.8f,1),light,light*R(.8f,1));
   if(RouteSurface.Clear(x,z)||RoadTile.Block(p.x,z))return;
+  if(m>=5&&m<=7){
+   p=Point(x,z)-Vector3.up*.053f;aspect=1;
+   grove.Add((pos.Count,count*4,p,h,m==5?0:1));
+  }
   if(m==4)flowers.Add((pos.Count,p,h));
   for(int j=0;j<count;j++,a+=PI/count)
     Panel(m,p,new Vector3(Cos(a),0,Sin(a))*h*aspect*.5f,Vector3.up*h,c);
@@ -53,7 +57,7 @@ public partial class Verge {
  }
  void Limb(Vector3 a,Vector3 b,float r,float endR){
   var axis=(b-a).normalized;
-  var u=Vector3.Cross(axis,Vector3.forward).normalized;var v=Vector3.Cross(u,axis);
+  var u=Vector3.Cross(axis,Abs(axis.z)>.99f?Vector3.right:Vector3.forward).normalized;var v=Vector3.Cross(u,axis);
   int n=pos.Count;
   for(int j=0;j<=9;j++){
    float f=j/9f;var radial=u*Cos(2*PI*f)+v*Sin(2*PI*f);
@@ -141,18 +145,7 @@ public partial class Verge {
     if((z<145&&x<23)||RouteSurface.Clear(x*side,z)||RoadTile.Block(Bend(z)+x*side,z))continue;
     if(h>4)trunks.Add(new Vector3(Bend(z)+x*side,h*.012f,z));
     Plant(m,x*side,z,h,m==5?.84f:m==6?.6f:.48f,3);
-    if(woods&&x<23&&h>8){
-      Vector3 p=Point(x*side,z);
-      var middle=p+Vector3.up*h*.29f;
-      Limb(p-Vector3.up*.29f,middle,h*.014f,h*.009f);
-      Limb(middle,p+Vector3.up*h*.73f,h*.009f,.04f);
-      for(int k=0;k<8;k++){
-       float angle=k*2.4f+z;
-       var root=p+Vector3.up*h*(.22f+.042f*k);
-       var tip=root+new Vector3(Cos(angle),.54f,Sin(angle))*h*.116f;
-       Limb(root,tip,h*.003f,.009f);
-      }
-    }
+
    }
   }
   for(int side=-1;side<=1;side+=2)for(int j=0;j<810;j++){
@@ -225,14 +218,16 @@ public partial class Verge {
   if(index==34)trunks.Add(new Vector3(Bend(1098)-5,.69f,1098));
   if(index==375)for(int k=-9;k<=9;k++)for(int l=-6;l<=6;l++)
    if(Abs(k)==9||Abs(l)==6)trunks.Add(new Vector3(Bend(12000)+2+k*.5f,.32f,12009+l*.5f));
-  MarshProps(index);FloodedWood(index);
+  MarshProps(index);FloodedWood(index);Detail(index,forest);
   mesh=new Mesh{name="Verge "+index,indexFormat=UnityEngine.Rendering.IndexFormat.UInt32};
   mesh.SetVertices(pos);mesh.SetColors(colors);mesh.SetUVs(0,uv);mesh.subMeshCount=tri.Length;
   for(int j=0;j<tri.Length;j++)mesh.SetTriangles(tri[j],j,false);
-  if(flowers.Count>0){
+  if(flowers.Count>0||grove.Count>0){
    var roots=new Vector4[pos.Count];
    foreach(var f in flowers)for(int j=0;j<8;j++)
     roots[f.start+j]=new Vector4(f.root.x,f.root.z,f.height,1);
+   foreach(var g in grove)for(int j=0;j<g.count;j++)
+    roots[g.first+j]=new Vector4(g.foot.x,g.foot.z,0,-1);
    mesh.SetUVs(1,roots);
   }
   mesh.RecalculateBounds();mesh.UploadMeshData(true);

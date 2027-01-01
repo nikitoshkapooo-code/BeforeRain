@@ -42,6 +42,33 @@ class SoftEarth {
  const int S=80;
  const int W=S+1;
  readonly Vector4[] weights=new Vector4[W*W],wide=new Vector4[N*N];
+ // Store wheel coordinates separately from the solver's load-bearing surface.
+ // A stale stamp can fade away without keeping its terrain mesh resident.
+ readonly Dictionary<long,Vector4> print=new();
+ readonly Queue<(long key,float born)> recentPrints=new();
+ readonly Vector4[] stamp=new Vector4[W*W];
+ Vector2 lastPrint;
+ float odometer;
+ public void Imprint(Vector2 p,Vector2 axis,float slip){
+  while(recentPrints.Count>0 && (recentPrints.Count>40000 || recentPrints.Peek().born<Time.time-96)){
+   var old=recentPrints.Dequeue();
+   if(print.TryGetValue(old.key,out var mark)&&mark.z<=old.born)print.Remove(old.key);
+  }
+  float travel=Vector2.Distance(p,lastPrint);
+  if(travel<.025f)return;
+  if(travel<1)odometer+=Vector2.Dot(p-lastPrint,axis);
+  lastPrint=p;
+  int x=RoundToInt(p.x*20),y=RoundToInt(p.y*20);
+  float tread=Clamp01(1-Abs(slip)*.083f);
+  for(int a=x-3;a<=x+3;a++)for(int b=y-3;b<=y+3;b++){
+   Vector2 d=new Vector2(a*.05f,b*.05f)-p;
+   float lateral=d.x*axis.y-d.y*axis.x;
+   float along=Vector2.Dot(d,axis);
+   if(Abs(lateral)>.137f||Abs(along)>.085f)continue;
+   recentPrints.Enqueue((Key(a,b),Time.time));
+   print[Key(a,b)]=new Vector4(lateral,odometer+along,Time.time,tread);
+  }
+ }
  readonly Vector3[] xyz=new Vector3[W*W];
  readonly Vector2[] tex=new Vector2[W*W];
  readonly Color32[] tint=new Color32[W*W];
@@ -166,13 +193,14 @@ class SoftEarth {
      weights[k]=RoadTile.Surface(wx,wz);bed[k]=h;
      tex[k]=new Vector2(u,Clamp01((wz-forest+35)/52));
      }
+     if(d<=.0008f||!print.TryGetValue(Key(a,b),out stamp[k]))stamp[k]=default;
      xyz[k]=new Vector3(wx,bed[k]-d,wz);
      tint[k]=new Color32((byte)Clamp(d*1770,0,255),(byte)Clamp(-d*3100,0,255),255,255);
     }
    }
-   m.vertices=xyz;m.colors32=tint;if(create){m.SetUVs(1,weights);m.uv=tex;}
+   m.vertices=xyz;m.colors32=tint;m.SetUVs(2,stamp);if(create){m.SetUVs(1,weights);m.uv=tex;}
    if(create)m.triangles=faces;
-   m.RecalculateBounds();
+   m.RecalculateNormals();m.RecalculateBounds();
   }
   changed.Clear();
   if(!remap)return;

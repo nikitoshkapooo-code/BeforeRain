@@ -17,6 +17,8 @@ public partial class Walk {
    float fresh=Time.deltaTime*dirt*Mathf.Min(slip+velocity,15)*.013f*(lift<.08f?1:0);
    if(fresh>0)dryMud*=grime/(grime+fresh);
    grime=Mathf.Clamp01(grime+fresh);
+   var f=pit.root.forward;
+   Shader.SetGlobalVector("_BikeAxis",new Vector4(f.x,f.z,f.z,-f.x));
    Shader.SetGlobalVector("_BikeCenter",pit.root.position);
   }else Shader.SetGlobalVector("_BikeCenter",crash?parked:new Vector3(0,-5000,0));
   Shader.SetGlobalFloat("_Grime",grime);Shader.SetGlobalFloat("_DryMud",dryMud);
@@ -32,7 +34,7 @@ public partial class Walk {
   }
   if(z<785&&Mathf.Abs(offset)<7)return;
   if(Time.time<reflectAt||(weather.LastShadowFrame==Time.frameCount&&reflectAt>0&&Time.time-reflectAt<.07f))return;
-  reflectAt=Time.time+(Mathf.Abs(z-1104)<25?TrailLayout.Water:z>=7200?.046f:storm>.25f?.092f:.19f)*(detail==0?3f:detail==1?1.6f:detail==3?.55f:1f);
+  reflectAt=Time.time+((Mathf.Abs(z-1104)<25||z>=7200)?.046f:storm>.25f?.092f:.19f)*(detail==0?3f:detail==1?1.6f:detail==3?.55f:1f);
   mirror.aspect=eye.aspect;mirror.fieldOfView=eye.fieldOfView+12;
   var tr=eye.transform;var v=tr.position;v.y=2*(Mathf.Abs(z-1104)<25?TrailLayout.Water:z>=7200?RouteSurface.Level(z):foot.y)-v.y;
   mirror.transform.SetPositionAndRotation(v,Quaternion.LookRotation(Vector3.Reflect(tr.forward,Vector3.up),-Vector3.Reflect(tr.up,Vector3.up)));

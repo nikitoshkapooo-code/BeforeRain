@@ -74,6 +74,7 @@ public partial class Walk {
   for(int j=0;j<cars.Length;j++){
    var car=cars[j];car.Step(dt,z,offset,closed);car.Sound(eye.transform.position,storm,dt);
    var p=car.root.position;var f=car.root.forward;
+   if(storm>.18f&&car.root.gameObject.activeSelf&&Abs(car.at-z)<52)WaterFan(p-f*1.36f,car.root,car.speed,dt*138*storm,true);
    trafficLamps[j]=car.root.gameObject.activeSelf?new Vector4(p.x,p.z,f.x,f.z):new Vector4(10000,10000,0,1);
   }
   Shader.SetGlobalVectorArray("_Cars",trafficLamps);

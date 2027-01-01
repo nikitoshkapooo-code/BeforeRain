@@ -20,7 +20,12 @@ public partial class Walk {
   tint=Color.Lerp(tint,new Color(1.18f,.76f,.58f),Exp(-Pow((hour-17.8f)/1.15f,2))*.8f);
   nightLevel=1-daylight;
   Shader.SetGlobalFloat("_Night",nightLevel);
-  Shader.SetGlobalColor("_DayTint",tint);
+  Shader.SetGlobalVector("_DayTint",(Vector4)tint);
+  float phase=(hour-6)*PI/12;
+  Vector3 dir=new Vector3(-Cos(phase),Max(.18f,.98f*sun),.48f).normalized;
+  Shader.SetGlobalVector("_Solar",new Vector4(dir.x,dir.y,dir.z,daylight*(1-.83f*storm)));
+  weather.Direction=dir;
+  AdaptLight(daylight);
   Shader.SetGlobalFloat("_MapFog",fogDensity*(1+2.25f*dawn));
  }
  void DayTick(float dt){
